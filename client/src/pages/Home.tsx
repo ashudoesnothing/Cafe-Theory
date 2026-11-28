@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles, Flame } from 'lucide-react';
+import {
+  ArrowRight,
+  Sparkles,
+  Flame,
+  Coffee,
+  Tag,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { productApi, offerApi } from '../services/api';
 import { useCartStore } from '../store/cartStore';
@@ -8,7 +14,74 @@ import type { Offer, Product } from '../types';
 import { ProductCard } from '../components/products/ProductCard';
 import { ProductDetailModal } from '../components/products/ProductDetailModal';
 import { OfferCard } from '../components/products/OfferCard';
-import { LoadingSpinner } from '../components/common/LoadingSpinner';
+
+const CATEGORY_SHORTCUTS = [
+  {
+    name: 'Beverages',
+    subtitle: 'Espressos, lattes & cold brews',
+    to: '/menu?category=hot-coffee',
+    image:
+      'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500&auto=format&fit=crop&q=80',
+  },
+  {
+    name: 'Snacks',
+    subtitle: 'Crisp fries, momos & croissants',
+    to: '/menu?category=snacks',
+    image:
+      'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=500&auto=format&fit=crop&q=80',
+  },
+  {
+    name: 'Desserts',
+    subtitle: 'Brownies, cupcakes & tiramisu',
+    to: '/menu?category=desserts',
+    image:
+      'https://images.unsplash.com/photo-1517578239113-b03992dcdd25?w=500&auto=format&fit=crop&q=80',
+  },
+];
+
+function ProductGridSkeleton() {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {Array.from({ length: 4 }).map((_, i) => (
+        <div
+          key={i}
+          className="card-brutal overflow-hidden bg-white animate-pulse"
+        >
+          <div className="aspect-[4/3] bg-soft-lavender/60 border-b-2 border-deep-espresso/20" />
+          <div className="p-4 space-y-3">
+            <div className="h-5 w-2/3 bg-soft-lavender rounded" />
+            <div className="h-3 w-full bg-warm-ivory rounded" />
+            <div className="h-3 w-4/5 bg-warm-ivory rounded" />
+            <div className="pt-2 flex justify-between items-center">
+              <div className="h-6 w-14 bg-soft-lavender rounded" />
+              <div className="h-8 w-24 bg-soft-lavender rounded-lg" />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function OffersSkeleton() {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {Array.from({ length: 2 }).map((_, i) => (
+        <div
+          key={i}
+          className="card-brutal h-44 bg-white animate-pulse flex overflow-hidden"
+        >
+          <div className="w-40 bg-soft-lavender/60 border-r-2 border-deep-espresso/20" />
+          <div className="flex-1 p-5 space-y-3">
+            <div className="h-6 w-1/2 bg-soft-lavender rounded" />
+            <div className="h-3 w-full bg-warm-ivory rounded" />
+            <div className="h-8 w-28 bg-soft-lavender rounded-lg mt-4" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function Home() {
   const [featured, setFeatured] = useState<Product[]>([]);
@@ -23,7 +96,7 @@ export default function Home() {
     Promise.all([productApi.getFeatured(), offerApi.getAll()])
       .then(([featuredData, offersData]) => {
         if (!active) return;
-        setFeatured(featuredData);
+        setFeatured(featuredData.slice(0, 4));
         setOffers(offersData);
       })
       .catch(() => {
@@ -60,22 +133,22 @@ export default function Home() {
   };
 
   return (
-    <div className="space-y-12">
-      {/* Hero Banner */}
-      <section className="relative overflow-hidden bg-soft-lavender border-3 border-deep-espresso rounded-2xl shadow-brutal-lg p-6 sm:p-10 lg:p-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-caramel border-2 border-deep-espresso rounded-lg shadow-brutal-sm text-xs font-extrabold uppercase tracking-wider text-deep-espresso">
+    <div className="space-y-10">
+      {/* 1. Hero Banner (compact height, balanced proportions) */}
+      <section className="relative overflow-hidden bg-soft-lavender border-3 border-deep-espresso rounded-2xl shadow-brutal-lg p-5 sm:p-8 lg:p-9">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-caramel border-2 border-deep-espresso rounded-lg shadow-brutal-sm text-[11px] font-extrabold uppercase tracking-wider text-deep-espresso">
               <Sparkles className="w-3.5 h-3.5" />
               Freshly Roasted Daily
             </div>
 
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-black text-deep-espresso leading-[1.08] tracking-tight">
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.25rem] font-black text-deep-espresso leading-[1.08] tracking-tight">
               Good Coffee.
-              <span className="block text-rich-plum mt-1">Better Mood.</span>
+              <span className="block text-rich-plum mt-0.5">Better Mood.</span>
             </h1>
 
-            <p className="font-sans text-sm sm:text-base font-bold tracking-[0.28em] uppercase text-muted-brown">
+            <p className="font-sans text-xs sm:text-sm font-bold tracking-[0.28em] uppercase text-muted-brown">
               SIP • RELAX • REPEAT
             </p>
 
@@ -84,12 +157,18 @@ export default function Home() {
               artisan bakes — made to order at Cup Theory.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <Link to="/menu" className="btn-primary px-7 py-3.5 text-base">
+            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+              <Link
+                to="/menu"
+                className="btn-primary px-6 py-3 text-sm sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-espresso"
+              >
                 Explore Menu
-                <ArrowRight className="w-5 h-5" />
+                <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </Link>
-              <Link to="/orders" className="btn-secondary px-6 py-3.5 text-base">
+              <Link
+                to="/orders"
+                className="btn-secondary px-5 py-3 text-sm sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rich-plum"
+              >
                 Track Orders
               </Link>
             </div>
@@ -97,29 +176,29 @@ export default function Home() {
 
           {/* Hero Coffee Photography */}
           <div className="lg:col-span-5">
-            <div className="relative aspect-[4/3] lg:aspect-square rounded-2xl border-3 border-deep-espresso shadow-brutal overflow-hidden bg-caramel/20">
+            <div className="relative aspect-[4/3] lg:aspect-[5/4] max-h-[320px] w-full rounded-2xl border-3 border-deep-espresso shadow-brutal overflow-hidden bg-caramel/20 group">
               {!heroImgError ? (
                 <img
                   src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=900&auto=format&fit=crop&q=85"
                   alt="Artisan latte art at Cup Theory"
                   onError={() => setHeroImgError(true)}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center bg-caramel/30 font-display text-2xl font-bold text-deep-espresso">
                   CUP THEORY
                 </div>
               )}
-              <div className="absolute bottom-4 left-4 right-4 bg-warm-ivory/95 border-2 border-deep-espresso rounded-xl p-3 shadow-brutal-sm flex items-center justify-between">
+              <div className="absolute bottom-3 left-3 right-3 bg-warm-ivory/95 border-2 border-deep-espresso rounded-xl px-3.5 py-2.5 shadow-brutal-sm flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-muted-brown">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-brown">
                     House Signature
                   </p>
-                  <p className="font-display font-bold text-deep-espresso">
+                  <p className="font-display text-sm sm:text-base font-bold text-deep-espresso">
                     100% Arabica Single-Origin
                   </p>
                 </div>
-                <span className="px-2.5 py-1 bg-rich-plum text-white text-xs font-extrabold rounded-md border border-deep-espresso">
+                <span className="px-2.5 py-1 bg-rich-plum text-white text-[11px] font-extrabold rounded-md border border-deep-espresso">
                   FRESH
                 </span>
               </div>
@@ -128,56 +207,126 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Best Sellers — The Good Stuff */}
-      <section className="space-y-6">
+      {/* 2. Category Shortcuts */}
+      <section aria-label="Browse by Category" className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-deep-espresso">
+            Browse by Craving
+          </h2>
+          <Link
+            to="/menu"
+            className="text-xs sm:text-sm font-bold text-rich-plum hover:underline inline-flex items-center gap-1"
+          >
+            All categories <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="flex overflow-x-auto scrollbar-hide snap-x snap-mandatory sm:grid sm:grid-cols-3 gap-4 pb-2 sm:pb-0">
+          {CATEGORY_SHORTCUTS.map((cat) => (
+            <Link
+              key={cat.name}
+              to={cat.to}
+              className="min-w-[230px] sm:min-w-0 snap-start card-brutal-hover bg-white p-3.5 flex items-center gap-3.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rich-plum"
+            >
+              <div className="w-16 h-16 rounded-xl border-2 border-deep-espresso overflow-hidden bg-soft-lavender shrink-0">
+                <img
+                  src={cat.image}
+                  alt={cat.name}
+                  loading="lazy"
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-display text-lg font-bold text-deep-espresso group-hover:text-rich-plum transition-colors">
+                  {cat.name}
+                </h3>
+                <p className="text-xs text-muted-brown truncate mt-0.5">
+                  {cat.subtitle}
+                </p>
+              </div>
+              <ArrowRight className="w-4 h-4 text-deep-espresso shrink-0 transition-transform group-hover:translate-x-1" />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. Best Sellers — The Good Stuff */}
+      <section className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-rich-plum mb-1">
               <Flame className="w-4 h-4" />
               Customer Favourites
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-deep-espresso">
+            <h2 className="font-display text-2xl sm:text-4xl font-bold text-deep-espresso">
               The Good Stuff
             </h2>
           </div>
           <Link
             to="/menu"
-            className="text-sm font-bold text-rich-plum hover:underline inline-flex items-center gap-1"
+            className="text-sm font-bold text-rich-plum hover:underline inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rich-plum rounded px-1"
           >
-            View full menu <ArrowRight className="w-4 h-4" />
+            View Full Menu <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
         {isLoading ? (
-          <LoadingSpinner label="Loading best sellers..." />
+          <ProductGridSkeleton />
+        ) : featured.length === 0 ? (
+          <div className="card-brutal p-8 text-center bg-white space-y-3">
+            <Coffee className="w-8 h-8 text-rich-plum mx-auto" />
+            <p className="font-display text-xl font-bold text-deep-espresso">
+              No featured items right now
+            </p>
+            <Link to="/menu" className="btn-primary px-5 py-2.5 text-sm">
+              Explore Full Menu
+            </Link>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="flex overflow-x-auto scrollbar-hide snap-x snap-mandatory sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-5 pb-2 sm:pb-0">
             {featured.map((product) => (
-              <ProductCard
+              <div
                 key={product.id}
-                product={product}
-                onAddToCart={handleAddProduct}
-                onSelectProduct={setSelectedProduct}
-              />
+                className="min-w-[270px] sm:min-w-0 snap-start flex"
+              >
+                <div className="w-full">
+                  <ProductCard
+                    product={product}
+                    onAddToCart={handleAddProduct}
+                    onSelectProduct={setSelectedProduct}
+                    isBestSeller={product.isFeatured}
+                  />
+                </div>
+              </div>
             ))}
           </div>
         )}
       </section>
 
-      {/* Offers & Combos */}
-      <section className="space-y-6">
+      {/* 4. Offers & Combos */}
+      <section className="space-y-5">
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-caramel mb-1">
             <Sparkles className="w-4 h-4" />
             Curated Pairings
           </div>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-deep-espresso">
+          <h2 className="font-display text-2xl sm:text-4xl font-bold text-deep-espresso">
             Offers &amp; Combos
           </h2>
         </div>
 
         {isLoading ? (
-          <LoadingSpinner label="Loading offers..." />
+          <OffersSkeleton />
+        ) : offers.length === 0 ? (
+          <div className="card-brutal p-8 text-center bg-white space-y-2">
+            <Tag className="w-7 h-7 text-caramel mx-auto" />
+            <p className="font-display text-xl font-bold text-deep-espresso">
+              No active offers at the moment
+            </p>
+            <p className="text-xs text-muted-brown">
+              Check back soon or browse our full menu for freshly brewed picks.
+            </p>
+          </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {offers.map((offer) => (
@@ -190,6 +339,7 @@ export default function Home() {
           </div>
         )}
       </section>
+
       <ProductDetailModal
         product={selectedProduct}
         onClose={() => setSelectedProduct(null)}

@@ -59,6 +59,7 @@ export interface Offer {
   image: string | null;
   isActive: boolean;
   productId: string | null;
+  validUntil?: string | null;
   createdAt: string;
 }
 

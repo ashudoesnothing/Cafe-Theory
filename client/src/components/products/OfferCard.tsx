@@ -60,12 +60,29 @@ export function OfferCard({ offer, onAddToCart }: OfferCardProps) {
       {/* Offer Body */}
       <div className="p-5 flex flex-col flex-1 justify-between gap-4 bg-white">
         <div>
-          <h3 className="font-display text-xl font-bold text-deep-espresso">
-            {offer.name}
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-xl font-bold text-deep-espresso">
+              {offer.name}
+            </h3>
+            {savings > 0 && (
+              <span className="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-soft-lavender border border-deep-espresso text-deep-espresso">
+                Save {formatPrice(savings)}
+              </span>
+            )}
+          </div>
           {offer.description && (
             <p className="text-sm text-muted-brown mt-1.5 leading-relaxed">
               {offer.description}
+            </p>
+          )}
+          {offer.validUntil && (
+            <p className="text-[11px] font-semibold text-muted-brown mt-2">
+              Valid until{' '}
+              {new Date(offer.validUntil).toLocaleDateString('en-IN', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+              })}
             </p>
           )}
         </div>

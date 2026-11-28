@@ -11,6 +11,7 @@ export interface ProductCardProps {
   onAddToCart: (product: Product) => Promise<void> | void;
   onSelectProduct?: (product: Product) => void;
   showFavourite?: boolean;
+  isBestSeller?: boolean;
 }
 
 export function ProductCard({
@@ -18,6 +19,7 @@ export function ProductCard({
   onAddToCart,
   onSelectProduct,
   showFavourite = true,
+  isBestSeller = false,
 }: ProductCardProps) {
   const [imgError, setImgError] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
@@ -68,14 +70,19 @@ export function ProductCard({
           </div>
         )}
 
-        {/* Top-left Category Badge */}
-        {product.category && (
-          <div className="absolute top-3 left-3">
+        {/* Top-left Category & Best Seller Badges */}
+        <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+          {product.category && (
             <Badge variant="default" className="shadow-brutal-sm">
               {product.category.name}
             </Badge>
-          </div>
-        )}
+          )}
+          {isBestSeller && product.isAvailable && (
+            <Badge variant="caramel" className="shadow-brutal-sm">
+              Best Seller
+            </Badge>
+          )}
+        </div>
 
         {/* Top-right Favourite or Unavailable */}
         {!product.isAvailable ? (

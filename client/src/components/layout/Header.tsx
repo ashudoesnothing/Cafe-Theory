@@ -7,6 +7,7 @@ import {
   ClipboardList,
   LogOut,
   ChevronDown,
+  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuthStore } from '../../store/authStore';
@@ -27,8 +28,17 @@ export function Header() {
         setDropdownOpen(false);
       }
     }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setDropdownOpen(false);
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -80,8 +90,18 @@ export function Header() {
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Search your favourite brew..."
           aria-label="Search your favourite brew"
-          className="w-full pl-10 pr-4 py-2.5 bg-white border-2 border-deep-espresso rounded-lg font-sans text-sm text-deep-espresso placeholder:text-muted-brown/75 shadow-brutal-sm focus:outline-none focus:ring-2 focus:ring-rich-plum/30 focus:border-rich-plum transition-all"
+          className="w-full pl-10 pr-9 py-2.5 bg-white border-2 border-deep-espresso rounded-lg font-sans text-sm text-deep-espresso placeholder:text-muted-brown/75 shadow-brutal-sm focus:outline-none focus:ring-2 focus:ring-rich-plum/40 focus:border-rich-plum transition-all"
         />
+        {searchTerm && (
+          <button
+            type="button"
+            onClick={() => setSearchTerm('')}
+            aria-label="Clear search text"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-brown hover:text-deep-espresso cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rich-plum rounded"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
       </form>
 
       {/* Right Actions: Cart + Profile Dropdown */}
