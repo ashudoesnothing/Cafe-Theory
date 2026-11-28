@@ -1,2 +1,95 @@
-# Cafe Theory
+# Cup Theory — Good Coffee. Better Mood.
 
+**SIP • RELAX • REPEAT**
+
+Cup Theory is a full-stack café customer ordering portal built with a **Neo-Brutalist** design language, React 19, TypeScript, Tailwind CSS, Express 5, Prisma ORM, and SQLite.
+
+---
+
+## Features
+
+- **Customer Authentication**: Register, sign in, and sign out with `bcryptjs` password hashing and JWT stored in `httpOnly` cookies.
+- **Curved-Indicator Sidebar**: Five fixed navigation items (*Home*, *Explore Menu*, *My Cart*, *My Orders*, *My Profile*) with a smooth sliding concave cutout indicator in both expanded and collapsed modes, plus a mobile bottom bar.
+- **Home Dashboard**: Campaign hero banner (*Good Coffee. Better Mood.*), Best Sellers (*The Good Stuff*), and *Offers & Combos* with one-click Add to Cart.
+- **Explore Menu**: SQLite-backed menu with 8 categories, real-time debounced search, category filters, availability indicators, and loading/empty states.
+- **Persistent Cart**: Server-side cart stored in SQLite (`CartItem`), automatic subtotal/tax (5%)/total calculation, quantity stepper, and item removal.
+- **Checkout & Orders**: Dine-in / Takeaway selection, payment method selection (UPI, Card, Cash — recorded as pending), Zod validation, and atomic Prisma transactions with server-side price calculation and `OrderItem` price snapshots.
+- **Order History & Reorder**: Current vs. Previous orders, detailed order timeline (`OrderStatusHistory`), and one-click Reorder.
+- **Profile Management**: Edit name/phone, change password, and sign out.
+
+---
+
+## Tech Stack
+
+- **Frontend**: React 19, TypeScript, Vite 6, Tailwind CSS 3.4, React Router v7, Zustand 5, Zod 3, Sonner, Lucide React
+- **Backend**: Node.js, Express 5, TypeScript, bcryptjs, jsonwebtoken, cookie-parser, Zod 3
+- **Database**: SQLite via Prisma ORM 6 (`prisma/cup-theory.db`)
+
+---
+
+## Getting Started
+
+### 1. Install Dependencies
+
+From the project root:
+
+```bash
+npm install
+```
+
+This installs root, `client/`, and `server/` dependencies via `postinstall`.
+
+### 2. Configure Environment
+
+Copy `.env.example` to `.env` if not already present:
+
+```env
+NODE_ENV=development
+PORT=3001
+DATABASE_URL="file:./cup-theory.db"
+JWT_SECRET=your-secret-key-change-in-production
+JWT_EXPIRES_IN=7d
+CLIENT_URL=http://localhost:5173
+```
+
+### 3. Initialize & Seed SQLite Database
+
+```bash
+npm run db:generate
+npm run db:migrate
+npm run db:seed
+```
+
+### 4. Run Development Servers
+
+```bash
+npm run dev
+```
+
+- **Frontend (Vite)**: `http://localhost:5173` (proxies `/api/*` to port `3001`)
+- **Backend (Express)**: `http://localhost:3001`
+
+---
+
+## Demo Customer Credentials
+
+- **Email**: `demo@cuptheory.com`
+- **Password**: `CupTheory123!`
+
+(A "Use demo credentials" shortcut is also available on the `/login` page.)
+
+---
+
+## Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Run client (5173) and server (3001) concurrently |
+| `npm run build` | Build client and server for production |
+| `npm run typecheck` | Type-check client and server |
+| `npm run lint` | Run ESLint on client |
+| `npm run db:generate` | Regenerate Prisma Client |
+| `npm run db:migrate` | Run Prisma migrations |
+| `npm run db:seed` | Seed categories, products, offers, and demo user |
+| `npm run db:reset` | Reset, re-migrate, and re-seed database |
+| `npm run db:studio` | Open Prisma Studio |
