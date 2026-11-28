@@ -34,6 +34,17 @@ export interface AdminAnalyticsData {
   paymentMethodSplit: Array<{ method: string; count: number; revenue: number }>;
 }
 
+export interface IngredientItem {
+  id: string;
+  name: string;
+  unit: string;
+  availableQty: number;
+  minStockLevel: number;
+  dailyUsage: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export const adminApi = {
   getDashboard: (params: {
     range: DateRangePreset;
@@ -84,4 +95,26 @@ export const adminApi = {
       body: JSON.stringify(data),
     }),
   getAnalytics: () => fetchAdmin<AdminAnalyticsData>('/analytics'),
+  getIngredients: () => fetchAdmin<IngredientItem[]>('/ingredients'),
+  createIngredient: (data: {
+    name: string;
+    unit: string;
+    availableQty: number;
+    minStockLevel: number;
+    dailyUsage?: number;
+  }) =>
+    fetchAdmin<IngredientItem>('/ingredients', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  updateIngredient: (
+    id: string,
+    data: { availableQty?: number; minStockLevel?: number; dailyUsage?: number }
+  ) =>
+    fetchAdmin<IngredientItem>(`/ingredients/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    }),
+  deleteIngredient: (id: string) =>
+    fetchAdmin<void>(`/ingredients/${id}`, { method: 'DELETE' }),
 };

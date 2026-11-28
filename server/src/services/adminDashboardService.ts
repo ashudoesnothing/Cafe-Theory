@@ -175,7 +175,7 @@ export async function getAdminDashboardData(params: {
   const granularity = params.granularity || 'daily';
   const window = resolveDateWindow(range, params.startDate, params.endDate);
 
-  const [currentOrders, previousOrders, recentOrders] = await Promise.all([
+  const [currentOrders, previousOrders, recentOrders, ingredients] = await Promise.all([
     prisma.order.findMany({
       where: {
         createdAt: { gte: window.currentStart, lte: window.currentEnd },
@@ -208,6 +208,9 @@ export async function getAdminDashboardData(params: {
           select: { id: true, name: true, email: true },
         },
       },
+    }),
+    prisma.ingredient.findMany({
+      orderBy: { name: 'asc' },
     }),
   ]);
 
@@ -570,8 +573,29 @@ export async function getAdminDashboardData(params: {
       createdAt: o.createdAt.toISOString(),
     })),
     lowStockAlerts: {
-      configured: false,
-      items: [],
+      configured: ingredients.length > 0,
+      items: ingredients
+        .filter((ing) => ing.availableQty <= ing.minStockLevel * 1.15)
+        .map((ing) => {
+          const ratio = ing.minStockLevel > 0 ? ing.availableQty / ing.minStockLevel : 1;
+          const status: 'critical' | 'reorder' | 'low' =
+            ratio <= 0.5 ? 'critical' : ratio <= 0.85 ? 'reorder' : 'low';
+          const daysRemaining =
+            ing.dailyUsage > 0
+              ? Math.max(0, Math.round((ing.availableQty / ing.dailyUsage) * 10) / 10)
+              : 0;
+          return {
+            id: ing.id,
+            name: ing.name,
+            availableQty: ing.availableQty,
+            minStockLevel: ing.minStockLevel,
+            unit: ing.unit,
+            daysRemaining,
+            status,
+          };
+        })
+        .sort((a, b) => a.daysRemaining - b.daysRemaining)
+        .slice(0, 6),
     },
     insights,
   };
@@ -825,4 +849,74 @@ export async function getAdminAnalytics() {
       revenue: Math.round(p.revenue * 100) / 100,
     })),
   };
+}
+
+export async function getAdminIngredients() {
+  return prisma.ingredient.findMany({
+    orderBy: { name: 'asc' },
+  });
+}
+
+export async function createAdminIngredient(input: {
+  name: string;
+  unit: string;
+  availableQty: number;
+  minStockLevel: number;
+  dailyUsage?: number;
+}) {
+  if (!input.name || input.name.trim().length < 2) {
+    throw new ValidationError('Ingredient name must be at least 2 characters');
+  }
+  if (!input.unit || !input.unit.trim()) {
+    throw new ValidationError('Unit is required (e.g. kg, L, packs)');
+  }
+  const existing = await prisma.ingredient.findUnique({
+    where: { name: input.name.trim() },
+  });
+  if (existing) {
+    throw new ValidationError('An ingredient with this name already exists');
+  }
+
+  return prisma.ingredient.create({
+    data: {
+      name: input.name.trim(),
+      unit: input.unit.trim(),
+      availableQty: Math.max(0, Number(input.availableQty) || 0),
+      minStockLevel: Math.max(0.1, Number(input.minStockLevel) || 1),
+      dailyUsage: Math.max(0.1, Number(input.dailyUsage) || 1),
+    },
+  });
+}
+
+export async function updateAdminIngredient(
+  id: string,
+  input: { availableQty?: number; minStockLevel?: number; dailyUsage?: number }
+) {
+  const existing = await prisma.ingredient.findUnique({ where: { id } });
+  if (!existing) {
+    throw new NotFoundError('Ingredient not found');
+  }
+
+  return prisma.ingredient.update({
+    where: { id },
+    data: {
+      ...(input.availableQty !== undefined
+        ? { availableQty: Math.max(0, Number(input.availableQty)) }
+        : {}),
+      ...(input.minStockLevel !== undefined
+        ? { minStockLevel: Math.max(0.1, Number(input.minStockLevel)) }
+        : {}),
+      ...(input.dailyUsage !== undefined
+        ? { dailyUsage: Math.max(0.1, Number(input.dailyUsage)) }
+        : {}),
+    },
+  });
+}
+
+export async function deleteAdminIngredient(id: string) {
+  const existing = await prisma.ingredient.findUnique({ where: { id } });
+  if (!existing) {
+    throw new NotFoundError('Ingredient not found');
+  }
+  await prisma.ingredient.delete({ where: { id } });
 }

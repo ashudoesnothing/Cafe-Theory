@@ -83,3 +83,26 @@ export async function getAnalytics(_req: Request, res: Response): Promise<void> 
   const data = await adminService.getAdminAnalytics();
   res.json({ success: true, data });
 }
+
+export async function getIngredients(_req: Request, res: Response): Promise<void> {
+  const items = await adminService.getAdminIngredients();
+  res.json({ success: true, data: items });
+}
+
+export async function createIngredient(req: Request, res: Response): Promise<void> {
+  const item = await adminService.createAdminIngredient(req.body);
+  res.status(201).json({ success: true, data: item });
+}
+
+export async function updateIngredient(req: Request, res: Response): Promise<void> {
+  const item = await adminService.updateAdminIngredient(
+    String(req.params.id),
+    req.body
+  );
+  res.json({ success: true, data: item });
+}
+
+export async function deleteIngredient(req: Request, res: Response): Promise<void> {
+  await adminService.deleteAdminIngredient(String(req.params.id));
+  res.json({ success: true, message: 'Ingredient removed' });
+}

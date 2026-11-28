@@ -11,5 +11,9 @@ router.get('/products', adminController.getProducts);
 router.post('/products', adminController.createProduct);
 router.patch('/products/:id', adminController.updateProduct);
 router.get('/analytics', adminController.getAnalytics);
+router.get('/ingredients', adminController.getIngredients);
+router.post('/ingredients', adminController.createIngredient);
+router.patch('/ingredients/:id', adminController.updateIngredient);
+router.delete('/ingredients/:id', adminController.deleteIngredient);
 
 export default router;

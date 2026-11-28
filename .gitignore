@@ -1,9 +1,3 @@
-node_modules/
-dist/
+
 .env
-*.db
-*.db-journal
-*.tsbuildinfo
-client/vite.config.d.ts
-.DS_Store
-*.log
+node_modules

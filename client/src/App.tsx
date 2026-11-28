@@ -18,10 +18,10 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import { AdminOrdersList, AdminOrderDetail } from './pages/admin/AdminOrders';
 import AdminMenu from './pages/admin/AdminMenu';
 import AdminAnalytics from './pages/admin/AdminAnalytics';
+import AdminInventory from './pages/admin/AdminInventory';
 import {
   AdminInsightsPage,
   AdminForecastingPage,
-  AdminInventoryPage,
   AdminFinancialsPage,
   AdminReportsPage,
   AdminSettingsPage,
@@ -118,7 +118,7 @@ export default function App() {
           <Route path="analytics" element={<AdminAnalytics />} />
           <Route path="insights" element={<AdminInsightsPage />} />
           <Route path="forecasting" element={<AdminForecastingPage />} />
-          <Route path="inventory" element={<AdminInventoryPage />} />
+          <Route path="inventory" element={<AdminInventory />} />
           <Route path="financials" element={<AdminFinancialsPage />} />
           <Route path="reports" element={<AdminReportsPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />
