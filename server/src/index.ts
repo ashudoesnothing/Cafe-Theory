@@ -10,6 +10,7 @@ import offerRoutes from './routes/offers';
 import cartRoutes from './routes/cart';
 import orderRoutes from './routes/orders';
 import profileRoutes from './routes/profile';
+import adminRoutes from './routes/admin';
 
 const app = express();
 
@@ -30,6 +31,7 @@ app.use('/api/offers', offerRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/profile', profileRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Health check
 app.get('/api/health', (_req, res) => {
