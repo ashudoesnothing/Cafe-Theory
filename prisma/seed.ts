@@ -7,6 +7,7 @@ async function main(): Promise<void> {
   console.log('🌱 Seeding Cup Theory database...');
 
   // Clear existing data in dependency order
+  await prisma.ingredient.deleteMany();
   await prisma.orderStatusHistory.deleteMany();
   await prisma.orderItem.deleteMany();
   await prisma.order.deleteMany();
@@ -541,8 +542,24 @@ async function main(): Promise<void> {
     });
   }
 
+  // 6. Seed Café Inventory Ingredients
+  await prisma.ingredient.createMany({
+    data: [
+      { name: 'Arabica Espresso Beans', unit: 'kg', availableQty: 3.5, minStockLevel: 5, dailyUsage: 1.8 },
+      { name: 'Whole Milk', unit: 'L', availableQty: 8, minStockLevel: 15, dailyUsage: 7.5 },
+      { name: 'Oat Milk', unit: 'L', availableQty: 2, minStockLevel: 6, dailyUsage: 2.0 },
+      { name: 'Belgian Dark Chocolate', unit: 'kg', availableQty: 4.5, minStockLevel: 3, dailyUsage: 0.9 },
+      { name: 'Salted Caramel Syrup', unit: 'L', availableQty: 1.2, minStockLevel: 2, dailyUsage: 0.5 },
+      { name: 'Ceremonial Matcha Powder', unit: 'kg', availableQty: 1.8, minStockLevel: 1, dailyUsage: 0.25 },
+      { name: 'Strawberry Puree', unit: 'L', availableQty: 4.0, minStockLevel: 2.5, dailyUsage: 0.8 },
+      { name: 'Frozen Potato Fries', unit: 'kg', availableQty: 12, minStockLevel: 6, dailyUsage: 2.5 },
+      { name: 'Veg Cheese Momos (Pack)', unit: 'packs', availableQty: 9, minStockLevel: 10, dailyUsage: 4.0 },
+      { name: 'Cream Cheese Frosting', unit: 'kg', availableQty: 3.2, minStockLevel: 2, dailyUsage: 0.6 },
+    ],
+  });
+
   console.log(
-    '✅ Seeded 8 categories, 27 products, 3 offers, 3 customers, and 28 orders across 30 days.'
+    `✅ Seeded 8 categories, ${productsData.length} products, 3 offers, 3 customers, 28 orders, and 10 ingredients.`
   );
 }
 
