@@ -1,0 +1,188 @@
+import { prisma } from '../utils/prisma';
+import { NotFoundError, ValidationError, ForbiddenError } from '../utils/errors';
+
+const TAX_RATE = 0.05;
+
+function generateOrderNumber(): string {
+  const timestampPart = Date.now().toString().slice(-5);
+  const randomPart = Math.floor(100 + Math.random() * 900);
+  return `CT-${timestampPart}${randomPart}`;
+}
+
+export async function createOrder(
+  customerId: string,
+  input: {
+    orderType: 'dine-in' | 'takeaway';
+    paymentMethod: 'cash' | 'card' | 'upi';
+    customerName: string;
+    customerEmail: string;
+    customerPhone?: string;
+  }
+) {
+  return prisma.$transaction(async (tx) => {
+    const cartItems = await tx.cartItem.findMany({
+      where: { customerId },
+      include: { product: true },
+    });
+
+    if (cartItems.length === 0) {
+      throw new ValidationError('Your cart is empty. Add items before placing an order.');
+    }
+
+    const unavailableItems = cartItems.filter((item) => !item.product.isAvailable);
+    if (unavailableItems.length > 0) {
+      const names = unavailableItems.map((i) => i.product.name).join(', ');
+      throw new ValidationError(`Some items in your cart are currently unavailable: ${names}`);
+    }
+
+    // Server-side price calculation from database prices
+    const orderItemsData = cartItems.map((item) => {
+      const unitPrice = item.product.price;
+      const subtotal = Math.round(unitPrice * item.quantity * 100) / 100;
+      return {
+        productId: item.productId,
+        productName: item.product.name,
+        unitPrice,
+        quantity: item.quantity,
+        subtotal,
+      };
+    });
+
+    const subtotal = Math.round(
+      orderItemsData.reduce((sum, item) => sum + item.subtotal, 0) * 100
+    ) / 100;
+    const tax = Math.round(subtotal * TAX_RATE * 100) / 100;
+    const total = Math.round((subtotal + tax) * 100) / 100;
+
+    const order = await tx.order.create({
+      data: {
+        orderNumber: generateOrderNumber(),
+        customerId,
+        subtotal,
+        tax,
+        total,
+        orderType: input.orderType,
+        paymentMethod: input.paymentMethod,
+        paymentStatus: 'pending',
+        status: 'pending',
+        customerName: input.customerName,
+        customerEmail: input.customerEmail,
+        customerPhone: input.customerPhone || null,
+        items: {
+          create: orderItemsData,
+        },
+        statusHistory: {
+          create: {
+            status: 'pending',
+            note: `Order placed (${input.orderType}) — Payment pending (${input.paymentMethod.toUpperCase()})`,
+          },
+        },
+      },
+      include: {
+        items: true,
+        statusHistory: {
+          orderBy: { createdAt: 'asc' },
+        },
+      },
+    });
+
+    await tx.cartItem.deleteMany({
+      where: { customerId },
+    });
+
+    return order;
+  });
+}
+
+export async function getCustomerOrders(customerId: string) {
+  return prisma.order.findMany({
+    where: { customerId },
+    include: {
+      items: true,
+      statusHistory: {
+        orderBy: { createdAt: 'asc' },
+      },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+}
+
+export async function getOrderById(customerId: string, orderId: string) {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: {
+      items: true,
+      statusHistory: {
+        orderBy: { createdAt: 'asc' },
+      },
+    },
+  });
+
+  if (!order) {
+    throw new NotFoundError('Order not found');
+  }
+
+  if (order.customerId !== customerId) {
+    throw new ForbiddenError('You do not have access to this order');
+  }
+
+  return order;
+}
+
+export async function reorderToCart(customerId: string, orderId: string) {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: {
+      items: {
+        include: {
+          product: true,
+        },
+      },
+    },
+  });
+
+  if (!order) {
+    throw new NotFoundError('Order not found');
+  }
+
+  if (order.customerId !== customerId) {
+    throw new ForbiddenError('You do not have access to this order');
+  }
+
+  let added = 0;
+  const unavailable: string[] = [];
+
+  for (const item of order.items) {
+    if (!item.product || !item.product.isAvailable) {
+      unavailable.push(item.productName);
+      continue;
+    }
+
+    const existing = await prisma.cartItem.findUnique({
+      where: {
+        customerId_productId: {
+          customerId,
+          productId: item.product.id,
+        },
+      },
+    });
+
+    if (existing) {
+      await prisma.cartItem.update({
+        where: { id: existing.id },
+        data: { quantity: Math.min(existing.quantity + item.quantity, 50) },
+      });
+    } else {
+      await prisma.cartItem.create({
+        data: {
+          customerId,
+          productId: item.product.id,
+          quantity: item.quantity,
+        },
+      });
+    }
+    added += 1;
+  }
+
+  return { added, unavailable };
+}
