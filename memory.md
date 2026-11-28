@@ -17,13 +17,16 @@
 - [x] Neo-Brutalist design system, reusable components, curved-indicator Sidebar, Header, and AppLayout
 - [x] All 9 customer portal pages (`Home`, `ExploreMenu`, `Cart`, `Checkout`, `Orders`, `OrderDetails`, `Profile`, `Login`, `Register`)
 - [x] Full-stack integration verified via API test suite through `http://localhost:5173/api`
+- [x] Admin Dashboard Overview (`/admin`) implemented with Espresso Brown / Warm Cream / Caramel / Muted Sage Neo-Brutalist palette, 10-item sidebar, global date range filtering, 5 KPI cards (with unavailable state for Gross/Net Profit), Recharts Revenue Trend, Weekday Sales, Product Revenue Donut, Peak Hours Heatmap, Top 5 Best-Sellers, Recent Orders, Low Stock Alerts empty state, and Quick Business Insights
 
 ## Important File Locations
 - Root config: `package.json`, `.env`, `.env.example`, `.gitignore`, `README.md`
 - Prisma: `prisma/schema.prisma`, `prisma/seed.ts`, `prisma/cup-theory.db`
 - Backend entry: `server/src/index.ts`
+- Admin Backend: `server/src/services/adminDashboardService.ts`, `server/src/controllers/adminController.ts`, `server/src/routes/admin.ts`
 - Frontend entry: `client/src/main.tsx`, `client/src/App.tsx`
 - Sidebar: `client/src/components/navigation/Sidebar.tsx`
+- Admin Dashboard: `client/src/pages/admin/AdminDashboard.tsx`, `client/src/components/admin/*`
 - API client: `client/src/services/api.ts`
 
 ## Known Limitations

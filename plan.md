@@ -69,3 +69,10 @@
 - [x] Refine .gitignore and README.md
 - [x] Update all documentation
 - [x] Verify clean startup and commit all phases
+
+## Phase 9 — Admin Dashboard Overview
+- [x] Install Recharts and add Admin colour palette tokens (`#38271F`, `#F5EFE6`, `#B9855B`, `#87917A`)
+- [x] Implement `/api/admin/dashboard`, `/api/admin/orders`, `/api/admin/orders/:id`
+- [x] Build AdminSidebar (10 items in exact order), AdminTopNav (date range filter, refresh, notifications, profile), and AdminLayout
+- [x] Build 5 KPI cards (with unavailable states for Gross/Net Profit), Revenue Trend chart, Weekday Sales chart, Product Revenue donut, Peak Hours heatmap, Top 5 Best-Sellers, Recent Orders table, Low Stock Alerts empty state, and Quick Business Insights
+- [x] Verify all date filters, granularities, zero-orders state, and SQLite data integration
