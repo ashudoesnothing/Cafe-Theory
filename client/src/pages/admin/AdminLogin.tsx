@@ -32,6 +32,8 @@ export default function AdminLogin() {
   const fillDemoAdmin = () => {
     setEmail('admin@cuptheory.com');
     setPassword('AdminTheory123!');
+    setError('');
+    toast.success('Demo admin credentials filled — click Sign In to continue');
   };
 
   return (

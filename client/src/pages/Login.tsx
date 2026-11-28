@@ -47,6 +47,8 @@ export default function Login() {
   const fillDemo = () => {
     setEmail('demo@cuptheory.com');
     setPassword('CupTheory123!');
+    setError('');
+    toast.success('Demo credentials filled — click Sign In to continue');
   };
 
   return (
