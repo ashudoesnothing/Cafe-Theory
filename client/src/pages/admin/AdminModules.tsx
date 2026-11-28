@@ -3,13 +3,24 @@ import {
   Lightbulb,
   TrendingUp,
   Boxes,
-  Wallet,
   FileSpreadsheet,
   Download,
   Settings,
   Store,
   ArrowRight,
 } from 'lucide-react';
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+} from 'recharts';
 import { toast } from 'sonner';
 import type { AdminOutletContext } from '../../components/admin/AdminLayout';
 import { adminApi } from '../../services/adminApi';
@@ -154,54 +165,162 @@ export function AdminInventoryPage() {
 
 export function AdminFinancialsPage() {
   const { dashboard } = useOutletContext<AdminOutletContext>();
-  const revenue = dashboard?.kpis.totalRevenue.value ?? 0;
+  const fin = dashboard?.financials;
+  const trend = dashboard?.revenueTrend || [];
+
+  if (!fin) {
+    return (
+      <div className="bg-white border-2 border-espresso-brown rounded-xl shadow-admin p-8 text-sm font-semibold">
+        Loading financial summary...
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="font-display text-3xl font-bold text-espresso-brown">
-          Financials
-        </h2>
-        <p className="text-xs text-espresso-brown/70 mt-1">
-          Revenue ledger and profit availability status
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-display text-3xl font-bold text-espresso-brown">
+            Financials &amp; Profitability
+          </h2>
+          <p className="text-xs text-espresso-brown/70 mt-1">
+            Revenue, COGS, Gross Profit, Operating Expenses, and Net Profit for
+            the selected date range
+          </p>
+        </div>
+
+        {fin.isDemoData && (
+          <span className="px-3 py-1.5 bg-admin-caramel/35 border-2 border-espresso-brown rounded-lg text-xs font-extrabold uppercase tracking-wider text-espresso-brown">
+            Simulated Demo Estimates
+          </span>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white border-2 border-espresso-brown rounded-xl shadow-admin p-6 space-y-2">
-          <Wallet className="w-5 h-5 text-admin-caramel" />
-          <p className="text-xs font-bold uppercase text-espresso-brown/70">
-            Period Gross Revenue
-          </p>
-          <p className="font-display text-3xl font-black text-espresso-brown">
-            ₹{revenue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-          </p>
-        </div>
-
-        <div className="bg-warm-cream/60 border-2 border-dashed border-espresso-brown rounded-xl p-6 space-y-2">
-          <p className="text-xs font-bold uppercase text-espresso-brown/70">
-            Gross Profit (COGS)
-          </p>
-          <p className="text-sm font-extrabold text-espresso-brown">
-            Unavailable
-          </p>
-          <p className="text-xs text-espresso-brown/75">
-            {dashboard?.kpis.grossProfit.reason}
-          </p>
-        </div>
-
-        <div className="bg-warm-cream/60 border-2 border-dashed border-espresso-brown rounded-xl p-6 space-y-2">
-          <p className="text-xs font-bold uppercase text-espresso-brown/70">
-            Net Profit (Expenses)
-          </p>
-          <p className="text-sm font-extrabold text-espresso-brown">
-            Unavailable
-          </p>
-          <p className="text-xs text-espresso-brown/75">
-            {dashboard?.kpis.netProfit.reason}
-          </p>
-        </div>
+      {/* 7 Core Financial Metrics */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          { label: 'Revenue', value: `₹${fin.revenue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}` },
+          { label: 'COGS', value: `₹${fin.cogs.toLocaleString('en-IN', { maximumFractionDigits: 0 })}` },
+          { label: 'Gross Profit', value: `₹${fin.grossProfit.toLocaleString('en-IN', { maximumFractionDigits: 0 })}` },
+          { label: 'Gross Profit Margin', value: `${fin.grossMargin}%` },
+          { label: 'Operating Expenses', value: `₹${fin.operatingExpenses.toLocaleString('en-IN', { maximumFractionDigits: 0 })}` },
+          {
+            label: 'Net Profit',
+            value: `${fin.netProfit < 0 ? '-' : ''}₹${Math.abs(fin.netProfit).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`,
+          },
+          { label: 'Net Profit Margin', value: `${fin.netMargin}%` },
+        ].map((m) => (
+          <div
+            key={m.label}
+            className="bg-white border-2 border-espresso-brown rounded-xl shadow-admin-sm p-5 space-y-1.5"
+          >
+            <p className="text-xs font-bold uppercase tracking-wider text-espresso-brown/70">
+              {m.label}
+            </p>
+            <p className="font-display text-2xl font-black text-espresso-brown">
+              {m.value}
+            </p>
+          </div>
+        ))}
       </div>
+
+      {/* Revenue vs COGS & Gross/Net Profit Trend */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section className="bg-white border-2 border-espresso-brown rounded-xl shadow-admin p-6 space-y-4">
+          <h3 className="font-display text-xl font-bold text-espresso-brown">
+            Revenue vs COGS
+          </h3>
+          <div className="h-72 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={trend}>
+                <CartesianGrid strokeDasharray="4 4" stroke="#38271F20" vertical={false} />
+                <XAxis dataKey="label" tick={{ fill: '#38271F', fontSize: 11, fontWeight: 600 }} />
+                <YAxis tick={{ fill: '#38271F', fontSize: 11, fontWeight: 600 }} tickFormatter={(v: number) => `₹${v}`} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#FFFFFF',
+                    border: '2px solid #38271F',
+                    borderRadius: '8px',
+                    boxShadow: '4px 4px 0px #38271F',
+                    fontSize: '12px',
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: '12px', fontWeight: 700 }} />
+                <Bar dataKey="revenue" name="Revenue" fill="#38271F" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="cogs" name="COGS" fill="#B9855B" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+
+        <section className="bg-white border-2 border-espresso-brown rounded-xl shadow-admin p-6 space-y-4">
+          <h3 className="font-display text-xl font-bold text-espresso-brown">
+            Gross &amp; Net Profit Trend
+          </h3>
+          <div className="h-72 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={trend}>
+                <CartesianGrid strokeDasharray="4 4" stroke="#38271F20" />
+                <XAxis dataKey="label" tick={{ fill: '#38271F', fontSize: 11, fontWeight: 600 }} />
+                <YAxis tick={{ fill: '#38271F', fontSize: 11, fontWeight: 600 }} tickFormatter={(v: number) => `₹${v}`} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#FFFFFF',
+                    border: '2px solid #38271F',
+                    borderRadius: '8px',
+                    boxShadow: '4px 4px 0px #38271F',
+                    fontSize: '12px',
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: '12px', fontWeight: 700 }} />
+                <Line type="monotone" dataKey="grossProfit" name="Gross Profit" stroke="#87917A" strokeWidth={3} dot={false} />
+                <Line type="monotone" dataKey="netProfit" name="Net Profit" stroke="#38271F" strokeWidth={2.5} dot={false} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+      </div>
+
+      {/* Expense Breakdown */}
+      <section className="bg-white border-2 border-espresso-brown rounded-xl shadow-admin p-6 space-y-4">
+        <h3 className="font-display text-xl font-bold text-espresso-brown">
+          Operating Expense Breakdown
+        </h3>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={fin.expenseBreakdown} layout="vertical" margin={{ left: 30 }}>
+                <CartesianGrid strokeDasharray="4 4" stroke="#38271F20" horizontal={false} />
+                <XAxis type="number" tick={{ fill: '#38271F', fontSize: 11, fontWeight: 600 }} tickFormatter={(v: number) => `₹${v}`} />
+                <YAxis type="category" dataKey="category" width={130} tick={{ fill: '#38271F', fontSize: 11, fontWeight: 700 }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#FFFFFF',
+                    border: '2px solid #38271F',
+                    borderRadius: '8px',
+                    boxShadow: '4px 4px 0px #38271F',
+                    fontSize: '12px',
+                  }}
+                />
+                <Bar dataKey="amount" name="Expense" fill="#B9855B" stroke="#38271F" strokeWidth={1.5} radius={[0, 4, 4, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <ul className="space-y-2 text-xs">
+            {fin.expenseBreakdown.map((e) => (
+              <li
+                key={e.category}
+                className="flex justify-between p-2.5 rounded-lg border border-espresso-brown/20 bg-warm-cream/60"
+              >
+                <span className="font-bold text-espresso-brown">{e.category}</span>
+                <span className="font-extrabold text-espresso-brown">
+                  ₹{e.amount.toLocaleString('en-IN', { maximumFractionDigits: 0 })} ({e.percentage}%)
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
     </div>
   );
 }

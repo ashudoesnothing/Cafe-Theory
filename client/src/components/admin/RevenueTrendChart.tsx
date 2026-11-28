@@ -12,7 +12,7 @@ import {
 import { clsx } from 'clsx';
 import type { RevenueTrendPoint, TrendGranularity } from '../../types/admin';
 
-type MetricMode = 'revenue' | 'orders' | 'aov';
+type MetricMode = 'revenue' | 'grossProfit' | 'netProfit' | 'orders' | 'aov';
 
 export interface RevenueTrendChartProps {
   data: RevenueTrendPoint[];
@@ -28,10 +28,22 @@ export function RevenueTrendChart({
   const [metric, setMetric] = useState<MetricMode>('revenue');
 
   const currentKey =
-    metric === 'revenue' ? 'revenue' : metric === 'orders' ? 'orders' : 'aov';
+    metric === 'revenue'
+      ? 'revenue'
+      : metric === 'grossProfit'
+      ? 'grossProfit'
+      : metric === 'netProfit'
+      ? 'netProfit'
+      : metric === 'orders'
+      ? 'orders'
+      : 'aov';
   const prevKey =
     metric === 'revenue'
       ? 'prevRevenue'
+      : metric === 'grossProfit'
+      ? 'prevGrossProfit'
+      : metric === 'netProfit'
+      ? 'prevNetProfit'
       : metric === 'orders'
       ? 'prevOrders'
       : 'prevAov';
@@ -39,6 +51,10 @@ export function RevenueTrendChart({
   const metricLabel =
     metric === 'revenue'
       ? 'Revenue (₹)'
+      : metric === 'grossProfit'
+      ? 'Gross Profit (₹)'
+      : metric === 'netProfit'
+      ? 'Net Profit (₹)'
       : metric === 'orders'
       ? 'Orders'
       : 'Avg Order Value (₹)';
@@ -65,6 +81,8 @@ export function RevenueTrendChart({
             {(
               [
                 { id: 'revenue', label: 'Revenue' },
+                { id: 'grossProfit', label: 'Gross Profit' },
+                { id: 'netProfit', label: 'Net Profit' },
                 { id: 'orders', label: 'Orders' },
                 { id: 'aov', label: 'AOV' },
               ] as const

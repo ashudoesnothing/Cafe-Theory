@@ -115,8 +115,8 @@ npm run dev
 - **Pre-seeded Demo Dataset (`npm run db:seed`)**:
   - **8** menu categories and **32** products (including beverages, snacks, desserts, and combos)
   - **3** demo customer accounts (`demo@cuptheory.com`, `aarav@cuptheory.com`, `priya@cuptheory.com`)
-  - **28** orders spread across the last 30 days (`pending`, `confirmed`, `preparing`, `ready`, `completed`, and `cancelled`) powering live KPIs, revenue trends, weekday bars, product donut, peak-hours heatmap, and CSV exports
-  - **Note on Profit & Inventory**: *Gross Profit* and *Net Profit* display **Unavailable** until COGS/expense data is configured; *Low Stock Alerts* displays an unconfigured empty state until an `Ingredient` inventory model is added.
+  - **55** orders spread across the last 90 days (`pending`, `confirmed`, `preparing`, `ready`, `completed`, and `cancelled`) with `OrderItem` cost snapshots
+  - **16** reference ingredients, **27** recipe mappings, and **90 days** of prorated simulated operating expenses (₹73,000/month) powering live COGS, Gross Profit, Net Profit, and margin analytics (see [docs/FINANCIALS.md](docs/FINANCIALS.md) for all simulated assumptions).
 
 ---
 

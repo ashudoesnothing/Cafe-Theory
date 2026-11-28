@@ -60,6 +60,14 @@ export default function AdminDashboard() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {dashboard?.meta.isDemoData && (
+            <span
+              title="Simulated demo cost & operating expense estimates are active"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-admin-caramel/35 border-2 border-espresso-brown rounded-lg text-xs font-extrabold uppercase tracking-wider text-espresso-brown"
+            >
+              Simulated Demo Data
+            </span>
+          )}
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border-2 border-espresso-brown rounded-lg shadow-admin-sm text-xs font-bold text-espresso-brown">
             <CalendarDays className="w-3.5 h-3.5 text-admin-caramel" />
             {todayLabel}

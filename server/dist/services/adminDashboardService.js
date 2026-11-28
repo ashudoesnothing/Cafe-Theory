@@ -148,7 +148,7 @@ async function getAdminDashboardData(params) {
     const range = params.range || '30d';
     const granularity = params.granularity || 'daily';
     const window = resolveDateWindow(range, params.startDate, params.endDate);
-    const [currentOrders, previousOrders, recentOrders, ingredients] = await Promise.all([
+    const [currentOrders, previousOrders, recentOrders, ingredients, currentExpenses, previousExpenses] = await Promise.all([
         prisma_1.prisma.order.findMany({
             where: {
                 createdAt: { gte: window.currentStart, lte: window.currentEnd },
@@ -158,7 +158,7 @@ async function getAdminDashboardData(params) {
                 items: {
                     include: {
                         product: {
-                            select: { id: true, name: true, image: true },
+                            select: { id: true, name: true, image: true, costPrice: true, isDemoCost: true },
                         },
                     },
                 },
@@ -169,6 +169,15 @@ async function getAdminDashboardData(params) {
             where: {
                 createdAt: { gte: window.previousStart, lte: window.previousEnd },
                 status: { not: 'cancelled' },
+            },
+            include: {
+                items: {
+                    include: {
+                        product: {
+                            select: { costPrice: true },
+                        },
+                    },
+                },
             },
             orderBy: { createdAt: 'asc' },
         }),
@@ -185,10 +194,45 @@ async function getAdminDashboardData(params) {
         prisma_1.prisma.ingredient.findMany({
             orderBy: { name: 'asc' },
         }),
+        prisma_1.prisma.operatingExpense.findMany({
+            where: {
+                expenseDate: { gte: window.currentStart, lte: window.currentEnd },
+            },
+        }),
+        prisma_1.prisma.operatingExpense.findMany({
+            where: {
+                expenseDate: { gte: window.previousStart, lte: window.previousEnd },
+            },
+        }),
     ]);
+    const itemCost = (item) => {
+        if (item.costSubtotal !== null && item.costSubtotal !== undefined) {
+            return item.costSubtotal;
+        }
+        const uc = item.unitCost ?? item.product?.costPrice ?? 0;
+        return uc * item.quantity;
+    };
+    const orderCogs = (o) => o.items.reduce((s, i) => s + itemCost(i), 0);
     // 1. KPI Metrics
     const currentRevenue = Math.round(currentOrders.reduce((sum, o) => sum + o.total, 0) * 100) / 100;
     const previousRevenue = Math.round(previousOrders.reduce((sum, o) => sum + o.total, 0) * 100) / 100;
+    const currentCogs = Math.round(currentOrders.reduce((sum, o) => sum + orderCogs(o), 0) * 100) / 100;
+    const previousCogs = Math.round(previousOrders.reduce((sum, o) => sum + orderCogs(o), 0) * 100) / 100;
+    const currentGrossProfit = Math.round((currentRevenue - currentCogs) * 100) / 100;
+    const previousGrossProfit = Math.round((previousRevenue - previousCogs) * 100) / 100;
+    const currentGrossMargin = currentRevenue > 0
+        ? Math.round((currentGrossProfit / currentRevenue) * 1000) / 10
+        : 0;
+    const currentOpEx = Math.round(currentExpenses.reduce((sum, e) => sum + e.amount, 0) * 100) / 100;
+    const previousOpEx = Math.round(previousExpenses.reduce((sum, e) => sum + e.amount, 0) * 100) / 100;
+    const currentNetProfit = Math.round((currentGrossProfit - currentOpEx) * 100) / 100;
+    const previousNetProfit = Math.round((previousGrossProfit - previousOpEx) * 100) / 100;
+    const currentNetMargin = currentRevenue > 0
+        ? Math.round((currentNetProfit / currentRevenue) * 1000) / 10
+        : 0;
+    const hasCostData = currentOrders.some((o) => o.items.some((i) => i.costSubtotal !== null || i.unitCost !== null || i.product?.costPrice !== null)) || currentExpenses.length > 0;
+    const isDemoFinancials = currentExpenses.some((e) => e.isDemoData) ||
+        currentOrders.some((o) => o.items.some((i) => i.product?.isDemoCost));
     const currentOrderCount = currentOrders.length;
     const previousOrderCount = previousOrders.length;
     const currentAov = currentOrderCount > 0
@@ -211,14 +255,21 @@ async function getAdminDashboardData(params) {
     }
     const currentMap = new Map();
     for (const key of bucketKeys) {
-        currentMap.set(key, { revenue: 0, orders: 0 });
+        currentMap.set(key, { revenue: 0, cogs: 0, opex: 0, orders: 0 });
     }
     for (const o of currentOrders) {
         const k = getBucketKey(o.createdAt, granularity);
-        const entry = currentMap.get(k) || { revenue: 0, orders: 0 };
+        const entry = currentMap.get(k) || { revenue: 0, cogs: 0, opex: 0, orders: 0 };
         entry.revenue += o.total;
+        entry.cogs += orderCogs(o);
         entry.orders += 1;
         currentMap.set(k, entry);
+    }
+    for (const e of currentExpenses) {
+        const k = getBucketKey(e.expenseDate, granularity);
+        const entry = currentMap.get(k);
+        if (entry)
+            entry.opex += e.amount;
     }
     const prevBucketKeys = [];
     const prevCursor = new Date(window.previousStart);
@@ -233,21 +284,37 @@ async function getAdminDashboardData(params) {
     }
     const prevMap = new Map();
     for (const key of prevBucketKeys) {
-        prevMap.set(key, { revenue: 0, orders: 0 });
+        prevMap.set(key, { revenue: 0, cogs: 0, opex: 0, orders: 0 });
     }
     for (const o of previousOrders) {
         const k = getBucketKey(o.createdAt, granularity);
-        const entry = prevMap.get(k) || { revenue: 0, orders: 0 };
+        const entry = prevMap.get(k) || { revenue: 0, cogs: 0, opex: 0, orders: 0 };
         entry.revenue += o.total;
+        entry.cogs += orderCogs(o);
         entry.orders += 1;
         prevMap.set(k, entry);
     }
+    for (const e of previousExpenses) {
+        const k = getBucketKey(e.expenseDate, granularity);
+        const entry = prevMap.get(k);
+        if (entry)
+            entry.opex += e.amount;
+    }
     const revenueTrend = bucketKeys.map((key, idx) => {
-        const cur = currentMap.get(key) || { revenue: 0, orders: 0 };
+        const cur = currentMap.get(key) || { revenue: 0, cogs: 0, opex: 0, orders: 0 };
         const prevKey = prevBucketKeys[idx];
-        const prev = prevKey ? prevMap.get(prevKey) || { revenue: 0, orders: 0 } : { revenue: 0, orders: 0 };
+        const prev = prevKey
+            ? prevMap.get(prevKey) || { revenue: 0, cogs: 0, opex: 0, orders: 0 }
+            : { revenue: 0, cogs: 0, opex: 0, orders: 0 };
         const rev = Math.round(cur.revenue * 100) / 100;
         const prevRev = Math.round(prev.revenue * 100) / 100;
+        const cogs = Math.round(cur.cogs * 100) / 100;
+        const prevCogs = Math.round(prev.cogs * 100) / 100;
+        const grossProfit = Math.round((rev - cogs) * 100) / 100;
+        const prevGrossProfit = Math.round((prevRev - prevCogs) * 100) / 100;
+        const opex = Math.round(cur.opex * 100) / 100;
+        const netProfit = Math.round((grossProfit - opex) * 100) / 100;
+        const prevNetProfit = Math.round((prevGrossProfit - prev.opex) * 100) / 100;
         const aov = cur.orders > 0 ? Math.round((rev / cur.orders) * 100) / 100 : 0;
         const prevAov = prev.orders > 0 ? Math.round((prevRev / prev.orders) * 100) / 100 : 0;
         return {
@@ -255,6 +322,13 @@ async function getAdminDashboardData(params) {
             label: formatBucketLabel(key, granularity),
             revenue: rev,
             prevRevenue: prevRev,
+            cogs,
+            prevCogs,
+            grossProfit,
+            prevGrossProfit,
+            netProfit,
+            prevNetProfit,
+            operatingExpenses: opex,
             orders: cur.orders,
             prevOrders: prev.orders,
             aov,
@@ -409,6 +483,18 @@ async function getAdminDashboardData(params) {
             linkLabel: 'Inspect Orders',
         });
     }
+    // Expense Breakdown by Category
+    const expenseByCat = new Map();
+    for (const e of currentExpenses) {
+        expenseByCat.set(e.category, (expenseByCat.get(e.category) || 0) + e.amount);
+    }
+    const expenseBreakdown = Array.from(expenseByCat.entries())
+        .map(([category, amount]) => ({
+        category,
+        amount: Math.round(amount * 100) / 100,
+        percentage: currentOpEx > 0 ? Math.round((amount / currentOpEx) * 1000) / 10 : 0,
+    }))
+        .sort((a, b) => b.amount - a.amount);
     return {
         meta: {
             range,
@@ -416,6 +502,7 @@ async function getAdminDashboardData(params) {
             currentStart: window.currentStart.toISOString(),
             currentEnd: window.currentEnd.toISOString(),
             lastUpdated: new Date().toISOString(),
+            isDemoData: isDemoFinancials,
         },
         kpis: {
             totalRevenue: {
@@ -436,14 +523,43 @@ async function getAdminDashboardData(params) {
                 changePercent: aovChange,
                 sparkline: sparkSlice.map((s) => s.aov),
             },
-            grossProfit: {
-                available: false,
-                reason: 'Cost of goods (COGS) data is not configured yet.',
-            },
-            netProfit: {
-                available: false,
-                reason: 'Operating expense & cost data is not configured yet.',
-            },
+            grossProfit: hasCostData
+                ? {
+                    available: true,
+                    value: currentGrossProfit,
+                    previousValue: previousGrossProfit,
+                    changePercent: calcChangePercent(currentGrossProfit, previousGrossProfit),
+                    marginPercent: currentGrossMargin,
+                    sparkline: sparkSlice.map((s) => s.grossProfit),
+                }
+                : {
+                    available: false,
+                    reason: 'Cost of goods (COGS) data is not configured yet.',
+                },
+            netProfit: hasCostData
+                ? {
+                    available: true,
+                    value: currentNetProfit,
+                    previousValue: previousNetProfit,
+                    changePercent: calcChangePercent(currentNetProfit, previousNetProfit),
+                    marginPercent: currentNetMargin,
+                    sparkline: sparkSlice.map((s) => s.netProfit),
+                }
+                : {
+                    available: false,
+                    reason: 'Operating expense & cost data is not configured yet.',
+                },
+        },
+        financials: {
+            isDemoData: isDemoFinancials,
+            revenue: currentRevenue,
+            cogs: currentCogs,
+            grossProfit: currentGrossProfit,
+            grossMargin: currentGrossMargin,
+            operatingExpenses: currentOpEx,
+            netProfit: currentNetProfit,
+            netMargin: currentNetMargin,
+            expenseBreakdown,
         },
         revenueTrend,
         weekdaySales: {
@@ -665,6 +781,7 @@ async function getAdminAnalytics() {
     const categoryMap = new Map();
     const orderTypeMap = new Map();
     const paymentMap = new Map();
+    const productProfitMap = new Map();
     let totalRevenue = 0;
     let totalTax = 0;
     for (const o of orders) {
@@ -688,8 +805,31 @@ async function getAdminAnalytics() {
             c.revenue += item.subtotal;
             c.units += item.quantity;
             categoryMap.set(catName, c);
+            const cost = item.costSubtotal ??
+                ((item.unitCost ?? item.product?.costPrice ?? 0) * item.quantity);
+            const pp = productProfitMap.get(item.productName) || {
+                productName: item.productName,
+                units: 0,
+                revenue: 0,
+                cogs: 0,
+                grossProfit: 0,
+                marginPercent: 0,
+            };
+            pp.units += item.quantity;
+            pp.revenue += item.subtotal;
+            pp.cogs += cost;
+            pp.grossProfit = pp.revenue - pp.cogs;
+            pp.marginPercent = pp.revenue > 0 ? (pp.grossProfit / pp.revenue) * 100 : 0;
+            productProfitMap.set(item.productName, pp);
         }
     }
+    const productProfitability = Array.from(productProfitMap.values()).map((p) => ({
+        ...p,
+        revenue: Math.round(p.revenue * 100) / 100,
+        cogs: Math.round(p.cogs * 100) / 100,
+        grossProfit: Math.round(p.grossProfit * 100) / 100,
+        marginPercent: Math.round(p.marginPercent * 10) / 10,
+    }));
     return {
         totalOrders: orders.length,
         totalCustomers: customerCount,
@@ -706,6 +846,16 @@ async function getAdminAnalytics() {
             ...p,
             revenue: Math.round(p.revenue * 100) / 100,
         })),
+        mostProfitableProducts: [...productProfitability]
+            .sort((a, b) => b.grossProfit - a.grossProfit)
+            .slice(0, 5),
+        highestMarginProducts: [...productProfitability]
+            .sort((a, b) => b.marginPercent - a.marginPercent)
+            .slice(0, 5),
+        highVolumeLowMargin: [...productProfitability]
+            .filter((p) => p.units >= 4)
+            .sort((a, b) => a.marginPercent - b.marginPercent)
+            .slice(0, 5),
     };
 }
 async function getAdminIngredients() {

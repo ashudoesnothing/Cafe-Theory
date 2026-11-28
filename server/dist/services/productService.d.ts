@@ -20,6 +20,8 @@ export declare function getAllProducts(params: {
     description: string | null;
     image: string | null;
     price: number;
+    costPrice: number | null;
+    isDemoCost: boolean;
     categoryId: string;
     isAvailable: boolean;
     isFeatured: boolean;
@@ -42,6 +44,8 @@ export declare function getFeaturedProducts(): Promise<{
     description: string | null;
     image: string | null;
     price: number;
+    costPrice: number | null;
+    isDemoCost: boolean;
     categoryId: string;
     isAvailable: boolean;
     isFeatured: boolean;
@@ -64,6 +68,8 @@ export declare function getProductById(id: string): Promise<{
     description: string | null;
     image: string | null;
     price: number;
+    costPrice: number | null;
+    isDemoCost: boolean;
     categoryId: string;
     isAvailable: boolean;
     isFeatured: boolean;

@@ -16,6 +16,15 @@ export interface KpiMetric {
   sparkline: number[];
 }
 
+export interface ProfitKpiMetric {
+  available: true;
+  value: number;
+  previousValue: number;
+  changePercent: number | null;
+  marginPercent: number;
+  sparkline: number[];
+}
+
 export interface UnavailableProfitMetric {
   available: false;
   reason: string;
@@ -26,6 +35,13 @@ export interface RevenueTrendPoint {
   label: string;
   revenue: number;
   prevRevenue: number;
+  cogs: number;
+  prevCogs: number;
+  grossProfit: number;
+  prevGrossProfit: number;
+  netProfit: number;
+  prevNetProfit: number;
+  operatingExpenses: number;
   orders: number;
   prevOrders: number;
   aov: number;
@@ -108,13 +124,29 @@ export interface AdminDashboardData {
     currentStart: string;
     currentEnd: string;
     lastUpdated: string;
+    isDemoData?: boolean;
   };
   kpis: {
     totalRevenue: KpiMetric;
     totalOrders: KpiMetric;
     averageOrderValue: KpiMetric;
-    grossProfit: UnavailableProfitMetric;
-    netProfit: UnavailableProfitMetric;
+    grossProfit: ProfitKpiMetric | UnavailableProfitMetric;
+    netProfit: ProfitKpiMetric | UnavailableProfitMetric;
+  };
+  financials: {
+    isDemoData: boolean;
+    revenue: number;
+    cogs: number;
+    grossProfit: number;
+    grossMargin: number;
+    operatingExpenses: number;
+    netProfit: number;
+    netMargin: number;
+    expenseBreakdown: Array<{
+      category: string;
+      amount: number;
+      percentage: number;
+    }>;
   };
   revenueTrend: RevenueTrendPoint[];
   weekdaySales: {

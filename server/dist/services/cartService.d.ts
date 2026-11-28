@@ -18,6 +18,8 @@ export declare function getCart(customerId: string): Promise<{
             description: string | null;
             image: string | null;
             price: number;
+            costPrice: number | null;
+            isDemoCost: boolean;
             categoryId: string;
             isAvailable: boolean;
             isFeatured: boolean;
@@ -55,6 +57,8 @@ export declare function addCartItem(customerId: string, productId: string, quant
             description: string | null;
             image: string | null;
             price: number;
+            costPrice: number | null;
+            isDemoCost: boolean;
             categoryId: string;
             isAvailable: boolean;
             isFeatured: boolean;
@@ -92,6 +96,8 @@ export declare function updateCartItem(customerId: string, itemId: string, quant
             description: string | null;
             image: string | null;
             price: number;
+            costPrice: number | null;
+            isDemoCost: boolean;
             categoryId: string;
             isAvailable: boolean;
             isFeatured: boolean;
@@ -129,6 +135,8 @@ export declare function removeCartItem(customerId: string, itemId: string): Prom
             description: string | null;
             image: string | null;
             price: number;
+            costPrice: number | null;
+            isDemoCost: boolean;
             categoryId: string;
             isAvailable: boolean;
             isFeatured: boolean;

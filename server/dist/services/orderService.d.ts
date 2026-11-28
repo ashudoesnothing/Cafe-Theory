@@ -13,6 +13,8 @@ export declare function createOrder(customerId: string, input: {
         orderId: string;
         productName: string;
         unitPrice: number;
+        unitCost: number | null;
+        costSubtotal: number | null;
     }[];
     statusHistory: {
         id: string;
@@ -47,6 +49,8 @@ export declare function getCustomerOrders(customerId: string): Promise<({
         orderId: string;
         productName: string;
         unitPrice: number;
+        unitCost: number | null;
+        costSubtotal: number | null;
     }[];
     statusHistory: {
         id: string;
@@ -81,6 +85,8 @@ export declare function getOrderById(customerId: string, orderId: string): Promi
         orderId: string;
         productName: string;
         unitPrice: number;
+        unitCost: number | null;
+        costSubtotal: number | null;
     }[];
     statusHistory: {
         id: string;

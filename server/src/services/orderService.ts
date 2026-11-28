@@ -35,16 +35,21 @@ export async function createOrder(
       throw new ValidationError(`Some items in your cart are currently unavailable: ${names}`);
     }
 
-    // Server-side price calculation from database prices
+    // Server-side price calculation from database prices + cost snapshot
     const orderItemsData = cartItems.map((item) => {
       const unitPrice = item.product.price;
       const subtotal = Math.round(unitPrice * item.quantity * 100) / 100;
+      const unitCost = item.product.costPrice ?? null;
+      const costSubtotal =
+        unitCost !== null ? Math.round(unitCost * item.quantity * 100) / 100 : null;
       return {
         productId: item.productId,
         productName: item.product.name,
         unitPrice,
+        unitCost,
         quantity: item.quantity,
         subtotal,
+        costSubtotal,
       };
     });
 

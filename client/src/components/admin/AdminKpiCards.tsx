@@ -164,41 +164,103 @@ export function AdminKpiCards({ kpis }: { kpis: AdminDashboardData['kpis'] }) {
         </div>
       </article>
 
-      {/* 4. Gross Profit (Unavailable until COGS configured) */}
-      <article className="bg-warm-cream/60 border-2 border-dashed border-espresso-brown rounded-xl shadow-admin-sm p-5 flex flex-col justify-between gap-2.5">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-espresso-brown/70">
-            Gross Profit
-          </span>
-          <AlertCircle className="w-4 h-4 text-admin-caramel" />
-        </div>
-        <div>
-          <span className="inline-block px-2.5 py-1 rounded-md bg-white border-2 border-espresso-brown text-xs font-extrabold uppercase tracking-wider text-espresso-brown">
-            Unavailable
-          </span>
-        </div>
-        <p className="text-[11px] font-medium text-espresso-brown/75 leading-snug">
-          {kpis.grossProfit.reason}
-        </p>
-      </article>
+      {/* 4. Gross Profit */}
+      {kpis.grossProfit.available ? (
+        <article className="bg-white border-2 border-espresso-brown rounded-xl shadow-admin p-5 flex flex-col justify-between gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-espresso-brown/70">
+              Gross Profit
+            </span>
+            <span className="px-2 py-0.5 rounded bg-muted-sage/25 border border-espresso-brown text-[10px] font-extrabold text-espresso-brown">
+              {kpis.grossProfit.marginPercent}% margin
+            </span>
+          </div>
+          <div className="flex items-end justify-between gap-2">
+            <p className="font-display text-3xl font-black text-espresso-brown">
+              ₹{kpis.grossProfit.value.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+            </p>
+            <Sparkline data={kpis.grossProfit.sparkline} color="#87917A" />
+          </div>
+          <div className="pt-2 border-t border-espresso-brown/15">
+            <TrendBadge changePercent={kpis.grossProfit.changePercent} />
+          </div>
+        </article>
+      ) : (
+        <article className="bg-warm-cream/60 border-2 border-dashed border-espresso-brown rounded-xl shadow-admin-sm p-5 flex flex-col justify-between gap-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-espresso-brown/70">
+              Gross Profit
+            </span>
+            <AlertCircle className="w-4 h-4 text-admin-caramel" />
+          </div>
+          <div>
+            <span className="inline-block px-2.5 py-1 rounded-md bg-white border-2 border-espresso-brown text-xs font-extrabold uppercase tracking-wider text-espresso-brown">
+              Unavailable
+            </span>
+          </div>
+          <p className="text-[11px] font-medium text-espresso-brown/75 leading-snug">
+            {kpis.grossProfit.reason}
+          </p>
+        </article>
+      )}
 
-      {/* 5. Net Profit (Unavailable until expense data configured) */}
-      <article className="bg-warm-cream/60 border-2 border-dashed border-espresso-brown rounded-xl shadow-admin-sm p-5 flex flex-col justify-between gap-2.5">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-espresso-brown/70">
-            Net Profit
-          </span>
-          <AlertCircle className="w-4 h-4 text-admin-caramel" />
-        </div>
-        <div>
-          <span className="inline-block px-2.5 py-1 rounded-md bg-white border-2 border-espresso-brown text-xs font-extrabold uppercase tracking-wider text-espresso-brown">
-            Unavailable
-          </span>
-        </div>
-        <p className="text-[11px] font-medium text-espresso-brown/75 leading-snug">
-          {kpis.netProfit.reason}
-        </p>
-      </article>
+      {/* 5. Net Profit */}
+      {kpis.netProfit.available ? (
+        <article className="bg-white border-2 border-espresso-brown rounded-xl shadow-admin p-5 flex flex-col justify-between gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-espresso-brown/70">
+              Net Profit
+            </span>
+            <span
+              className={clsx(
+                'px-2 py-0.5 rounded border border-espresso-brown text-[10px] font-extrabold',
+                kpis.netProfit.value >= 0
+                  ? 'bg-emerald-100 text-emerald-900'
+                  : 'bg-red-100 text-red-900'
+              )}
+            >
+              {kpis.netProfit.marginPercent}% margin
+            </span>
+          </div>
+          <div className="flex items-end justify-between gap-2">
+            <p
+              className={clsx(
+                'font-display text-3xl font-black',
+                kpis.netProfit.value >= 0 ? 'text-espresso-brown' : 'text-red-700'
+              )}
+            >
+              {kpis.netProfit.value < 0 ? '-' : ''}₹
+              {Math.abs(kpis.netProfit.value).toLocaleString('en-IN', {
+                maximumFractionDigits: 0,
+              })}
+            </p>
+            <Sparkline
+              data={kpis.netProfit.sparkline}
+              color={kpis.netProfit.value >= 0 ? '#38271F' : '#b91c1c'}
+            />
+          </div>
+          <div className="pt-2 border-t border-espresso-brown/15">
+            <TrendBadge changePercent={kpis.netProfit.changePercent} />
+          </div>
+        </article>
+      ) : (
+        <article className="bg-warm-cream/60 border-2 border-dashed border-espresso-brown rounded-xl shadow-admin-sm p-5 flex flex-col justify-between gap-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-espresso-brown/70">
+              Net Profit
+            </span>
+            <AlertCircle className="w-4 h-4 text-admin-caramel" />
+          </div>
+          <div>
+            <span className="inline-block px-2.5 py-1 rounded-md bg-white border-2 border-espresso-brown text-xs font-extrabold uppercase tracking-wider text-espresso-brown">
+              Unavailable
+            </span>
+          </div>
+          <p className="text-[11px] font-medium text-espresso-brown/75 leading-snug">
+            {kpis.netProfit.reason}
+          </p>
+        </article>
+      )}
     </section>
   );
 }

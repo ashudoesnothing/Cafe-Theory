@@ -24,6 +24,15 @@ async function fetchAdmin<T>(
   return payload.data as T;
 }
 
+export interface ProductProfitabilityItem {
+  productName: string;
+  units: number;
+  revenue: number;
+  cogs: number;
+  grossProfit: number;
+  marginPercent: number;
+}
+
 export interface AdminAnalyticsData {
   totalOrders: number;
   totalCustomers: number;
@@ -32,6 +41,9 @@ export interface AdminAnalyticsData {
   categoryBreakdown: Array<{ name: string; revenue: number; units: number }>;
   orderTypeSplit: Array<{ type: string; count: number; revenue: number }>;
   paymentMethodSplit: Array<{ method: string; count: number; revenue: number }>;
+  mostProfitableProducts: ProductProfitabilityItem[];
+  highestMarginProducts: ProductProfitabilityItem[];
+  highVolumeLowMargin: ProductProfitabilityItem[];
 }
 
 export interface IngredientItem {

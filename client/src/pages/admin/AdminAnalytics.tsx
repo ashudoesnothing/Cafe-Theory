@@ -137,6 +137,51 @@ export default function AdminAnalytics() {
           </ul>
         </section>
       </div>
+
+      {/* Product Profitability Analytics */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <section className="bg-white border-2 border-espresso-brown rounded-xl shadow-admin p-6 space-y-3">
+          <h3 className="font-display text-lg font-bold text-espresso-brown">
+            Most Profitable Products
+          </h3>
+          <ul className="space-y-2 text-xs">
+            {data.mostProfitableProducts.map((p) => (
+              <li key={p.productName} className="p-2.5 rounded-lg border border-espresso-brown/20 bg-warm-cream/50 flex justify-between">
+                <span className="font-bold">{p.productName}</span>
+                <span className="font-extrabold">₹{p.grossProfit.toFixed(0)} ({p.marginPercent}%)</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="bg-white border-2 border-espresso-brown rounded-xl shadow-admin p-6 space-y-3">
+          <h3 className="font-display text-lg font-bold text-espresso-brown">
+            Highest-Margin Products
+          </h3>
+          <ul className="space-y-2 text-xs">
+            {data.highestMarginProducts.map((p) => (
+              <li key={p.productName} className="p-2.5 rounded-lg border border-espresso-brown/20 bg-warm-cream/50 flex justify-between">
+                <span className="font-bold">{p.productName}</span>
+                <span className="font-extrabold">{p.marginPercent}% (₹{p.grossProfit.toFixed(0)})</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="bg-white border-2 border-espresso-brown rounded-xl shadow-admin p-6 space-y-3">
+          <h3 className="font-display text-lg font-bold text-espresso-brown">
+            High-Volume, Lower-Margin
+          </h3>
+          <ul className="space-y-2 text-xs">
+            {data.highVolumeLowMargin.map((p) => (
+              <li key={p.productName} className="p-2.5 rounded-lg border border-espresso-brown/20 bg-warm-cream/50 flex justify-between">
+                <span className="font-bold">{p.productName} ({p.units} sold)</span>
+                <span className="font-extrabold">{p.marginPercent}%</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </div>
   );
 }

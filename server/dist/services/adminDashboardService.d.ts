@@ -19,6 +19,7 @@ export declare function getAdminDashboardData(params: {
         currentStart: string;
         currentEnd: string;
         lastUpdated: string;
+        isDemoData: boolean;
     };
     kpis: {
         totalRevenue: {
@@ -40,19 +41,67 @@ export declare function getAdminDashboardData(params: {
             sparkline: number[];
         };
         grossProfit: {
-            available: boolean;
+            available: true;
+            value: number;
+            previousValue: number;
+            changePercent: number | null;
+            marginPercent: number;
+            sparkline: number[];
+            reason?: undefined;
+        } | {
+            available: false;
             reason: string;
+            value?: undefined;
+            previousValue?: undefined;
+            changePercent?: undefined;
+            marginPercent?: undefined;
+            sparkline?: undefined;
         };
         netProfit: {
-            available: boolean;
+            available: true;
+            value: number;
+            previousValue: number;
+            changePercent: number | null;
+            marginPercent: number;
+            sparkline: number[];
+            reason?: undefined;
+        } | {
+            available: false;
             reason: string;
+            value?: undefined;
+            previousValue?: undefined;
+            changePercent?: undefined;
+            marginPercent?: undefined;
+            sparkline?: undefined;
         };
+    };
+    financials: {
+        isDemoData: boolean;
+        revenue: number;
+        cogs: number;
+        grossProfit: number;
+        grossMargin: number;
+        operatingExpenses: number;
+        netProfit: number;
+        netMargin: number;
+        expenseBreakdown: {
+            category: string;
+            amount: number;
+            percentage: number;
+        }[];
     };
     revenueTrend: {
         key: string;
         label: string;
         revenue: number;
         prevRevenue: number;
+        cogs: number;
+        prevCogs: number;
+        grossProfit: number;
+        prevGrossProfit: number;
+        netProfit: number;
+        prevNetProfit: number;
+        operatingExpenses: number;
         orders: number;
         prevOrders: number;
         aov: number;
@@ -178,6 +227,8 @@ export declare function getAdminOrders(): Promise<({
         orderId: string;
         productName: string;
         unitPrice: number;
+        unitCost: number | null;
+        costSubtotal: number | null;
     }[];
     statusHistory: {
         id: string;
@@ -218,6 +269,8 @@ export declare function getAdminOrderById(id: string): Promise<{
         orderId: string;
         productName: string;
         unitPrice: number;
+        unitCost: number | null;
+        costSubtotal: number | null;
     }[];
     statusHistory: {
         id: string;
@@ -262,6 +315,8 @@ export declare function updateAdminOrderStatus(id: string, input: {
         orderId: string;
         productName: string;
         unitPrice: number;
+        unitCost: number | null;
+        costSubtotal: number | null;
     }[];
     statusHistory: {
         id: string;
@@ -306,6 +361,8 @@ export declare function getAdminProducts(): Promise<{
         description: string | null;
         image: string | null;
         price: number;
+        costPrice: number | null;
+        isDemoCost: boolean;
         categoryId: string;
         isAvailable: boolean;
         isFeatured: boolean;
@@ -342,6 +399,8 @@ export declare function updateAdminProduct(id: string, input: {
     description: string | null;
     image: string | null;
     price: number;
+    costPrice: number | null;
+    isDemoCost: boolean;
     categoryId: string;
     isAvailable: boolean;
     isFeatured: boolean;
@@ -372,6 +431,8 @@ export declare function createAdminProduct(input: {
     description: string | null;
     image: string | null;
     price: number;
+    costPrice: number | null;
+    isDemoCost: boolean;
     categoryId: string;
     isAvailable: boolean;
     isFeatured: boolean;
@@ -396,6 +457,30 @@ export declare function getAdminAnalytics(): Promise<{
         method: string;
         count: number;
     }[];
+    mostProfitableProducts: {
+        revenue: number;
+        cogs: number;
+        grossProfit: number;
+        marginPercent: number;
+        productName: string;
+        units: number;
+    }[];
+    highestMarginProducts: {
+        revenue: number;
+        cogs: number;
+        grossProfit: number;
+        marginPercent: number;
+        productName: string;
+        units: number;
+    }[];
+    highVolumeLowMargin: {
+        revenue: number;
+        cogs: number;
+        grossProfit: number;
+        marginPercent: number;
+        productName: string;
+        units: number;
+    }[];
 }>;
 export declare function getAdminIngredients(): Promise<{
     id: string;
@@ -403,9 +488,11 @@ export declare function getAdminIngredients(): Promise<{
     createdAt: Date;
     updatedAt: Date;
     unit: string;
+    purchaseCost: number;
     availableQty: number;
     minStockLevel: number;
     dailyUsage: number;
+    isDemoData: boolean;
 }[]>;
 export declare function createAdminIngredient(input: {
     name: string;
@@ -419,9 +506,11 @@ export declare function createAdminIngredient(input: {
     createdAt: Date;
     updatedAt: Date;
     unit: string;
+    purchaseCost: number;
     availableQty: number;
     minStockLevel: number;
     dailyUsage: number;
+    isDemoData: boolean;
 }>;
 export declare function updateAdminIngredient(id: string, input: {
     availableQty?: number;
@@ -433,9 +522,11 @@ export declare function updateAdminIngredient(id: string, input: {
     createdAt: Date;
     updatedAt: Date;
     unit: string;
+    purchaseCost: number;
     availableQty: number;
     minStockLevel: number;
     dailyUsage: number;
+    isDemoData: boolean;
 }>;
 export declare function deleteAdminIngredient(id: string): Promise<void>;
 export {};

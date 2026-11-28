@@ -38,6 +38,8 @@ model Product {
   name        String
   description String?
   price       Float
+  costPrice   Float?
+  isDemoCost  Boolean   @default(false)
   image       String?
   categoryId  String
   isAvailable Boolean   @default(true)
@@ -45,10 +47,11 @@ model Product {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  category    Category   @relation(fields: [categoryId], references: [id])
+  category    Category            @relation(fields: [categoryId], references: [id])
   cartItems   CartItem[]
   orderItems  OrderItem[]
   offers      Offer[]
+  ingredients ProductIngredient[]
 
   @@index([categoryId])
   @@index([isAvailable])
@@ -115,16 +118,18 @@ model Order {
 }
 
 model OrderItem {
-  id          String   @id @default(cuid())
-  orderId     String
-  productId   String?
-  productName String
-  unitPrice   Float
-  quantity    Int
-  subtotal    Float
+  id           String   @id @default(cuid())
+  orderId      String
+  productId    String?
+  productName  String
+  unitPrice    Float
+  unitCost     Float?
+  quantity     Int
+  subtotal     Float
+  costSubtotal Float?
 
-  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
 
   @@index([orderId])
 }
@@ -145,9 +150,42 @@ model Ingredient {
   id            String   @id @default(cuid())
   name          String   @unique
   unit          String
+  purchaseCost  Float    @default(0)
   availableQty  Float
   minStockLevel Float
   dailyUsage    Float    @default(1)
+  isDemoData    Boolean  @default(false)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+
+  products      ProductIngredient[]
+}
+
+model ProductIngredient {
+  id           String     @id @default(cuid())
+  productId    String
+  ingredientId String
+  quantity     Float
+  displayQty   String
+
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, ingredientId])
+  @@index([productId])
+}
+
+model OperatingExpense {
+  id          String   @id @default(cuid())
+  category    String
+  amount      Float
+  expenseDate DateTime
+  periodMonth String
+  note        String?
+  isDemoData  Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@unique([category, expenseDate])
+  @@index([expenseDate])
+  @@index([periodMonth])
 }
