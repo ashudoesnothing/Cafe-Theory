@@ -49,6 +49,13 @@ Cup Theory is a full-stack café customer ordering portal built with a **Neo-Bru
 
 ## Getting Started
 
+### Quick Start (Windows)
+
+1. Double-click **`setup.bat`** (creates `.env`, installs all dependencies, runs Prisma migrations, and seeds SQLite).
+2. Double-click **`run.bat`** (starts both frontend and backend servers).
+
+### Manual Setup (All Platforms)
+
 ### 1. Install Dependencies
 
 From the project root:
