@@ -35,7 +35,16 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const adminController = __importStar(require("../controllers/adminController"));
+const auth_1 = require("../middleware/auth");
+const validate_1 = require("../middleware/validate");
+const schemas_1 = require("../validators/schemas");
 const router = (0, express_1.Router)();
+// Admin Auth
+router.post('/auth/login', (0, validate_1.validate)(schemas_1.loginSchema), adminController.adminLogin);
+router.post('/auth/logout', adminController.adminLogout);
+router.get('/auth/me', auth_1.authenticateAdmin, adminController.adminMe);
+// Protected Admin Portal Routes
+router.use(auth_1.authenticateAdmin);
 router.get('/dashboard', adminController.getDashboard);
 router.get('/orders', adminController.getOrders);
 router.get('/orders/:id', adminController.getOrderById);

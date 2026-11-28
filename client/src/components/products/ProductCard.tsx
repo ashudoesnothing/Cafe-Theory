@@ -3,6 +3,7 @@ import { Heart, Plus, Coffee } from 'lucide-react';
 import { clsx } from 'clsx';
 import { toast } from 'sonner';
 import type { Product } from '../../types';
+import { useFavoriteStore } from '../../store/favoriteStore';
 import { formatPrice } from '../../utils/format';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
@@ -24,7 +25,9 @@ export function ProductCard({
 }: ProductCardProps) {
   const [imgError, setImgError] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
-  const [isFavourited, setIsFavourited] = useState(false);
+  const favoriteIds = useFavoriteStore((s) => s.favoriteIds);
+  const toggleFavorite = useFavoriteStore((s) => s.toggleFavorite);
+  const isFavourited = favoriteIds.includes(product.id);
 
   const handleAdd = async () => {
     if (!product.isAvailable || isAdding) return;
@@ -96,17 +99,18 @@ export function ProductCard({
           showFavourite && (
             <button
               type="button"
-              onClick={(e) => {
+              onClick={async (e) => {
                 e.stopPropagation();
-                setIsFavourited((prev) => {
-                  const next = !prev;
+                try {
+                  const favorited = await toggleFavorite(product.id);
                   toast.success(
-                    next
+                    favorited
                       ? `${product.name} saved to favourites`
                       : `${product.name} removed from favourites`
                   );
-                  return next;
-                });
+                } catch {
+                  toast.error('Please sign in to save favourites');
+                }
               }}
               aria-label={isFavourited ? 'Remove from favourites' : 'Add to favourites'}
               className={clsx(

@@ -5,5 +5,6 @@ export declare const config: {
     jwtExpiresIn: string;
     clientUrl: string;
     cookieName: string;
+    adminCookieName: string;
 };
 //# sourceMappingURL=index.d.ts.map

@@ -1,4 +1,4 @@
-import type { ApiResponse, Category, Order, Product } from '../types';
+import type { ApiResponse, Category, Customer, Order, Product } from '../types';
 import type {
   AdminDashboardData,
   DateRangePreset,
@@ -58,6 +58,13 @@ export interface IngredientItem {
 }
 
 export const adminApi = {
+  login: (data: { email: string; password: string }) =>
+    fetchAdmin<Customer>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  logout: () => fetchAdmin<void>('/auth/logout', { method: 'POST' }),
+  me: () => fetchAdmin<Customer>('/auth/me'),
   getDashboard: (params: {
     range: DateRangePreset;
     granularity: TrendGranularity;

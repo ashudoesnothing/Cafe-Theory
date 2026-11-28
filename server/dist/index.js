@@ -16,6 +16,7 @@ const cart_1 = __importDefault(require("./routes/cart"));
 const orders_1 = __importDefault(require("./routes/orders"));
 const profile_1 = __importDefault(require("./routes/profile"));
 const admin_1 = __importDefault(require("./routes/admin"));
+const favorites_1 = __importDefault(require("./routes/favorites"));
 const app = (0, express_1.default)();
 app.use((0, cors_1.default)({
     origin: config_1.config.clientUrl,
@@ -31,6 +32,7 @@ app.use('/api/offers', offers_1.default);
 app.use('/api/cart', cart_1.default);
 app.use('/api/orders', orders_1.default);
 app.use('/api/profile', profile_1.default);
+app.use('/api/favorites', favorites_1.default);
 app.use('/api/admin', admin_1.default);
 // Health check
 app.get('/api/health', (_req, res) => {

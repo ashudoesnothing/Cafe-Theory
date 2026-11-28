@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Bell,
   RefreshCw,
@@ -7,8 +7,11 @@ import {
   ChevronDown,
   Store,
   Clock,
+  LogOut,
 } from 'lucide-react';
 import { clsx } from 'clsx';
+import { toast } from 'sonner';
+import { useAdminAuthStore } from '../../store/adminAuthStore';
 import type { DateRangePreset, AdminRecentOrder } from '../../types/admin';
 
 const DATE_RANGE_OPTIONS: Array<{ value: DateRangePreset; label: string }> = [
@@ -46,10 +49,19 @@ export function AdminTopNav({
   lastUpdated,
   recentOrders,
 }: AdminTopNavProps) {
+  const navigate = useNavigate();
+  const { admin, logout } = useAdminAuthStore();
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+
+  const handleAdminLogout = async () => {
+    setProfileOpen(false);
+    await logout();
+    toast.success('Signed out of Admin Portal');
+    navigate('/admin/login');
+  };
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -215,10 +227,10 @@ export function AdminTopNav({
               <div className="absolute right-0 mt-2 w-52 bg-white border-2 border-espresso-brown rounded-xl shadow-admin py-2 z-50">
                 <div className="px-4 py-2 border-b border-espresso-brown/15">
                   <p className="text-xs font-extrabold text-espresso-brown">
-                    Café Administrator
+                    {admin?.name || 'Café Administrator'}
                   </p>
                   <p className="text-[11px] text-espresso-brown/70 flex items-center gap-1 mt-0.5">
-                    <Clock className="w-3 h-3" /> Live SQLite BI
+                    <Clock className="w-3 h-3" /> {admin?.email || 'Live SQLite BI'}
                   </p>
                 </div>
                 <Link
@@ -229,6 +241,14 @@ export function AdminTopNav({
                   <Store className="w-4 h-4 text-admin-caramel" />
                   Open Customer Portal
                 </Link>
+                <button
+                  type="button"
+                  onClick={handleAdminLogout}
+                  className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-red-50 transition-colors cursor-pointer border-t border-espresso-brown/10"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Sign Out
+                </button>
               </div>
             )}
           </div>

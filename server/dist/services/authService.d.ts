@@ -2,6 +2,7 @@ export interface SafeCustomer {
     id: string;
     name: string;
     email: string;
+    role: string;
     phone: string | null;
     avatar: string | null;
     createdAt: Date;
@@ -10,6 +11,7 @@ export interface SafeCustomer {
 export declare function generateToken(customer: {
     id: string;
     email: string;
+    role?: string;
 }): string;
 export declare function registerCustomer(input: {
     name: string;
@@ -25,6 +27,13 @@ export declare function loginCustomer(input: {
     password: string;
 }): Promise<{
     customer: SafeCustomer;
+    token: string;
+}>;
+export declare function loginAdmin(input: {
+    email: string;
+    password: string;
+}): Promise<{
+    admin: SafeCustomer;
     token: string;
 }>;
 export declare function getCurrentCustomer(customerId: string): Promise<SafeCustomer>;

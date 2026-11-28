@@ -14,5 +14,6 @@ exports.config = {
     jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
     clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
     cookieName: 'cup-theory-token',
+    adminCookieName: 'cup-theory-admin-token',
 };
 //# sourceMappingURL=index.js.map

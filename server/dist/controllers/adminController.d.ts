@@ -1,4 +1,8 @@
 import { Request, Response } from 'express';
+import type { AuthenticatedRequest } from '../middleware/auth';
+export declare function adminLogin(req: Request, res: Response): Promise<void>;
+export declare function adminLogout(_req: Request, res: Response): Promise<void>;
+export declare function adminMe(req: AuthenticatedRequest, res: Response): Promise<void>;
 export declare function getDashboard(req: Request, res: Response): Promise<void>;
 export declare function getOrders(_req: Request, res: Response): Promise<void>;
 export declare function getOrderById(req: Request, res: Response): Promise<void>;

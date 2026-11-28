@@ -130,3 +130,12 @@ export const profileApi = {
       body: JSON.stringify(data),
     }),
 };
+
+export const favoritesApi = {
+  getAll: () => fetchApi<string[]>('/favorites'),
+  toggle: (productId: string) =>
+    fetchApi<{ favorited: boolean; productIds: string[] }>(
+      `/favorites/${productId}`,
+      { method: 'POST' }
+    ),
+};

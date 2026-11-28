@@ -33,6 +33,9 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.adminLogin = adminLogin;
+exports.adminLogout = adminLogout;
+exports.adminMe = adminMe;
 exports.getDashboard = getDashboard;
 exports.getOrders = getOrders;
 exports.getOrderById = getOrderById;
@@ -45,7 +48,34 @@ exports.getIngredients = getIngredients;
 exports.createIngredient = createIngredient;
 exports.updateIngredient = updateIngredient;
 exports.deleteIngredient = deleteIngredient;
+const config_1 = require("../config");
+const authService = __importStar(require("../services/authService"));
 const adminService = __importStar(require("../services/adminDashboardService"));
+const adminCookieOptions = {
+    httpOnly: true,
+    secure: config_1.config.nodeEnv === 'production',
+    sameSite: 'lax',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    path: '/',
+};
+async function adminLogin(req, res) {
+    const { admin, token } = await authService.loginAdmin(req.body);
+    res.cookie(config_1.config.adminCookieName, token, adminCookieOptions);
+    res.json({ success: true, data: admin });
+}
+async function adminLogout(_req, res) {
+    res.clearCookie(config_1.config.adminCookieName, {
+        httpOnly: true,
+        secure: config_1.config.nodeEnv === 'production',
+        sameSite: 'lax',
+        path: '/',
+    });
+    res.json({ success: true, message: 'Admin logged out' });
+}
+async function adminMe(req, res) {
+    const admin = await authService.getCurrentCustomer(req.customer.id);
+    res.json({ success: true, data: admin });
+}
 const VALID_RANGES = [
     'today',
     'yesterday',

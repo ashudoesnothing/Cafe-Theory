@@ -7,6 +7,7 @@ async function main(): Promise<void> {
   console.log('🌱 Seeding Cup Theory database with demo cost & financial data...');
 
   // Clear existing data in dependency order (idempotent, repeatable demo seed)
+  await prisma.favorite.deleteMany();
   await prisma.operatingExpense.deleteMany();
   await prisma.productIngredient.deleteMany();
   await prisma.ingredient.deleteMany();
@@ -528,8 +529,18 @@ async function main(): Promise<void> {
     });
   }
 
-  // 6. Seed Demo Customers
+  // 6. Seed Demo Customers & Demo Admin
   const passwordHash = await bcrypt.hash('CupTheory123!', 12);
+  const adminHash = await bcrypt.hash('AdminTheory123!', 12);
+  await prisma.customer.create({
+    data: {
+      name: 'Café Administrator',
+      email: 'admin@cuptheory.com',
+      passwordHash: adminHash,
+      role: 'admin',
+      phone: '+91 98000 00001',
+    },
+  });
   const demoCustomer = await prisma.customer.create({
     data: {
       name: 'Coffee Lover',

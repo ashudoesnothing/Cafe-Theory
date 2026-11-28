@@ -97,7 +97,10 @@ npm run dev
 - *(A **"Use demo credentials"** one-click fill button is also available on `/login`.)*
 
 ### Admin BI Portal — `http://localhost:5173/admin`
-- **Access**: Direct in development (no separate admin login required in this build)
+- **Login URL**: `http://localhost:5173/admin/login`
+- **Email**: `admin@cuptheory.com`
+- **Password**: `AdminTheory123!`
+- *(A **"Use demo admin credentials"** shortcut is available on `/admin/login`.)*
 - **Pre-seeded Dataset**:
   - **8** categories and **32** products (customer-facing selling prices preserved)
   - **3** demo customers and **55** orders spread across **90 days** with `OrderItem` cost snapshots
@@ -135,6 +138,7 @@ Cafe Theory/
 | `npm run build` | Production build for both client and server |
 | `npm run typecheck` | Strict TypeScript check (`tsc --noEmit`) on client and server |
 | `npm run lint` | Run ESLint across `client/` |
+| `npm test` | Run full-stack API & financial integration test suite |
 | `npm run db:generate` | Regenerate Prisma Client |
 | `npm run db:migrate` | Create and apply Prisma migrations |
 | `npm run db:seed` | Seed categories, products, recipes, ingredients, orders & expenses |

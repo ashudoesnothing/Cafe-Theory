@@ -2,12 +2,18 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../utils/prisma';
 import { config } from '../config';
-import { UnauthorizedError, ValidationError, NotFoundError } from '../utils/errors';
+import {
+  UnauthorizedError,
+  ValidationError,
+  NotFoundError,
+  ForbiddenError,
+} from '../utils/errors';
 
 export interface SafeCustomer {
   id: string;
   name: string;
   email: string;
+  role: string;
   phone: string | null;
   avatar: string | null;
   createdAt: Date;
@@ -18,15 +24,20 @@ const customerSelect = {
   id: true,
   name: true,
   email: true,
+  role: true,
   phone: true,
   avatar: true,
   createdAt: true,
   updatedAt: true,
 } as const;
 
-export function generateToken(customer: { id: string; email: string }): string {
+export function generateToken(customer: {
+  id: string;
+  email: string;
+  role?: string;
+}): string {
   return jwt.sign(
-    { id: customer.id, email: customer.email },
+    { id: customer.id, email: customer.email, role: customer.role || 'customer' },
     config.jwtSecret,
     { expiresIn: config.jwtExpiresIn as jwt.SignOptions['expiresIn'] }
   );
@@ -85,6 +96,7 @@ export async function loginCustomer(input: {
     id: record.id,
     name: record.name,
     email: record.email,
+    role: record.role,
     phone: record.phone,
     avatar: record.avatar,
     createdAt: record.createdAt,
@@ -93,6 +105,42 @@ export async function loginCustomer(input: {
 
   const token = generateToken(customer);
   return { customer, token };
+}
+
+export async function loginAdmin(input: {
+  email: string;
+  password: string;
+}): Promise<{ admin: SafeCustomer; token: string }> {
+  const record = await prisma.customer.findUnique({
+    where: { email: input.email },
+  });
+
+  if (!record) {
+    throw new UnauthorizedError('Invalid admin email or password');
+  }
+
+  const isMatch = await bcrypt.compare(input.password, record.passwordHash);
+  if (!isMatch) {
+    throw new UnauthorizedError('Invalid admin email or password');
+  }
+
+  if (record.role !== 'admin') {
+    throw new ForbiddenError('This account does not have administrator access');
+  }
+
+  const admin: SafeCustomer = {
+    id: record.id,
+    name: record.name,
+    email: record.email,
+    role: record.role,
+    phone: record.phone,
+    avatar: record.avatar,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
+  };
+
+  const token = generateToken(admin);
+  return { admin, token };
 }
 
 export async function getCurrentCustomer(customerId: string): Promise<SafeCustomer> {
