@@ -93,10 +93,23 @@ npm run dev
 
 ## Demo Customer Credentials
 
+- **Customer Portal URL**: `http://localhost:5173`
 - **Email**: `demo@cuptheory.com`
 - **Password**: `CupTheory123!`
 
 (A "Use demo credentials" shortcut is also available on the `/login` page.)
+
+---
+
+## Demo Admin Portal Details
+
+- **Admin Dashboard URL**: `http://localhost:5173/admin`
+- **Authentication**: Direct access in development (no separate admin login required in this build)
+- **Pre-seeded Demo Dataset (`npm run db:seed`)**:
+  - **8** menu categories and **32** products (including beverages, snacks, desserts, and combos)
+  - **3** demo customer accounts (`demo@cuptheory.com`, `aarav@cuptheory.com`, `priya@cuptheory.com`)
+  - **28** orders spread across the last 30 days (`pending`, `confirmed`, `preparing`, `ready`, `completed`, and `cancelled`) powering live KPIs, revenue trends, weekday bars, product donut, peak-hours heatmap, and CSV exports
+  - **Note on Profit & Inventory**: *Gross Profit* and *Net Profit* display **Unavailable** until COGS/expense data is configured; *Low Stock Alerts* displays an unconfigured empty state until an `Ingredient` inventory model is added.
 
 ---
 
