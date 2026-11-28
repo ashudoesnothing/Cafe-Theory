@@ -43,16 +43,39 @@ export async function getAllProducts(params: {
 }
 
 export async function getFeaturedProducts() {
-  return prisma.product.findMany({
-    where: {
-      isFeatured: true,
-      isAvailable: true,
-    },
-    include: {
-      category: true,
-    },
-    orderBy: { name: 'asc' },
-  });
+  const [products, topSales] = await Promise.all([
+    prisma.product.findMany({
+      where: {
+        isFeatured: true,
+        isAvailable: true,
+      },
+      include: {
+        category: true,
+      },
+      orderBy: { name: 'asc' },
+    }),
+    prisma.orderItem.groupBy({
+      by: ['productId'],
+      where: {
+        productId: { not: null },
+        order: { status: { not: 'cancelled' } },
+      },
+      _sum: { quantity: true },
+      orderBy: { _sum: { quantity: 'desc' } },
+      take: 2,
+    }),
+  ]);
+
+  const bestSellerIds = new Set(
+    topSales
+      .filter((s) => s.productId && (s._sum.quantity ?? 0) > 0)
+      .map((s) => s.productId as string)
+  );
+
+  return products.map((p) => ({
+    ...p,
+    isBestSeller: bestSellerIds.has(p.id),
+  }));
 }
 
 export async function getProductById(id: string) {

@@ -31,16 +31,35 @@ async function getAllProducts(params) {
     return products;
 }
 async function getFeaturedProducts() {
-    return prisma_1.prisma.product.findMany({
-        where: {
-            isFeatured: true,
-            isAvailable: true,
-        },
-        include: {
-            category: true,
-        },
-        orderBy: { name: 'asc' },
-    });
+    const [products, topSales] = await Promise.all([
+        prisma_1.prisma.product.findMany({
+            where: {
+                isFeatured: true,
+                isAvailable: true,
+            },
+            include: {
+                category: true,
+            },
+            orderBy: { name: 'asc' },
+        }),
+        prisma_1.prisma.orderItem.groupBy({
+            by: ['productId'],
+            where: {
+                productId: { not: null },
+                order: { status: { not: 'cancelled' } },
+            },
+            _sum: { quantity: true },
+            orderBy: { _sum: { quantity: 'desc' } },
+            take: 2,
+        }),
+    ]);
+    const bestSellerIds = new Set(topSales
+        .filter((s) => s.productId && (s._sum.quantity ?? 0) > 0)
+        .map((s) => s.productId));
+    return products.map((p) => ({
+        ...p,
+        isBestSeller: bestSellerIds.has(p.id),
+    }));
 }
 async function getProductById(id) {
     const product = await prisma_1.prisma.product.findUnique({

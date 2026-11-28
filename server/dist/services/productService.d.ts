@@ -24,7 +24,8 @@ export declare function getAllProducts(params: {
     isAvailable: boolean;
     isFeatured: boolean;
 })[]>;
-export declare function getFeaturedProducts(): Promise<({
+export declare function getFeaturedProducts(): Promise<{
+    isBestSeller: boolean;
     category: {
         id: string;
         name: string;
@@ -34,7 +35,6 @@ export declare function getFeaturedProducts(): Promise<({
         image: string | null;
         sortOrder: number;
     };
-} & {
     id: string;
     name: string;
     createdAt: Date;
@@ -45,7 +45,7 @@ export declare function getFeaturedProducts(): Promise<({
     categoryId: string;
     isAvailable: boolean;
     isFeatured: boolean;
-})[]>;
+}[]>;
 export declare function getProductById(id: string): Promise<{
     category: {
         id: string;

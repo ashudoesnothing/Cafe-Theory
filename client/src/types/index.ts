@@ -27,6 +27,7 @@ export interface Product {
   categoryId: string;
   isAvailable: boolean;
   isFeatured: boolean;
+  isBestSeller?: boolean;
   category?: Category;
   createdAt: string;
   updatedAt: string;

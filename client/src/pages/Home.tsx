@@ -18,21 +18,21 @@ import { OfferCard } from '../components/products/OfferCard';
 const CATEGORY_SHORTCUTS = [
   {
     name: 'Beverages',
-    subtitle: 'Espressos, lattes & cold brews',
+    subtitle: 'Espressos, lattes, milkshakes and refreshing drinks.',
     to: '/menu?category=hot-coffee',
     image:
       'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500&auto=format&fit=crop&q=80',
   },
   {
     name: 'Snacks',
-    subtitle: 'Crisp fries, momos & croissants',
+    subtitle: 'Fries, momos and savoury bites.',
     to: '/menu?category=snacks',
     image:
-      'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=500&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=500&auto=format&fit=crop&q=80',
   },
   {
     name: 'Desserts',
-    subtitle: 'Brownies, cupcakes & tiramisu',
+    subtitle: 'Brownies, cupcakes and sweet treats.',
     to: '/menu?category=desserts',
     image:
       'https://images.unsplash.com/photo-1517578239113-b03992dcdd25?w=500&auto=format&fit=crop&q=80',
@@ -226,7 +226,7 @@ export default function Home() {
             <Link
               key={cat.name}
               to={cat.to}
-              className="min-w-[230px] sm:min-w-0 snap-start card-brutal-hover bg-white p-3.5 flex items-center gap-3.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rich-plum"
+              className="min-w-[240px] sm:min-w-0 snap-start card-brutal-hover bg-white p-3.5 flex items-center gap-3.5 group active:translate-x-[2px] active:translate-y-[2px] active:shadow-brutal-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rich-plum"
             >
               <div className="w-16 h-16 rounded-xl border-2 border-deep-espresso overflow-hidden bg-soft-lavender shrink-0">
                 <img
@@ -240,7 +240,7 @@ export default function Home() {
                 <h3 className="font-display text-lg font-bold text-deep-espresso group-hover:text-rich-plum transition-colors">
                   {cat.name}
                 </h3>
-                <p className="text-xs text-muted-brown truncate mt-0.5">
+                <p className="text-xs text-muted-brown line-clamp-2 mt-0.5 leading-snug">
                   {cat.subtitle}
                 </p>
               </div>
@@ -294,7 +294,7 @@ export default function Home() {
                     product={product}
                     onAddToCart={handleAddProduct}
                     onSelectProduct={setSelectedProduct}
-                    isBestSeller={product.isFeatured}
+                    isBestSeller={Boolean(product.isBestSeller)}
                   />
                 </div>
               </div>

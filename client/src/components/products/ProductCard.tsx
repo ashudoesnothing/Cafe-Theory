@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Heart, Plus, Coffee } from 'lucide-react';
 import { clsx } from 'clsx';
+import { toast } from 'sonner';
 import type { Product } from '../../types';
 import { formatPrice } from '../../utils/format';
 import { Button } from '../common/Button';
@@ -95,10 +96,21 @@ export function ProductCard({
           showFavourite && (
             <button
               type="button"
-              onClick={() => setIsFavourited((prev) => !prev)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsFavourited((prev) => {
+                  const next = !prev;
+                  toast.success(
+                    next
+                      ? `${product.name} saved to favourites`
+                      : `${product.name} removed from favourites`
+                  );
+                  return next;
+                });
+              }}
               aria-label={isFavourited ? 'Remove from favourites' : 'Add to favourites'}
               className={clsx(
-                'absolute top-3 right-3 w-9 h-9 rounded-lg border-2 border-deep-espresso flex items-center justify-center transition-all shadow-brutal-sm cursor-pointer',
+                'absolute top-3 right-3 w-9 h-9 rounded-lg border-2 border-deep-espresso flex items-center justify-center transition-all shadow-brutal-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rich-plum',
                 isFavourited
                   ? 'bg-rich-plum text-white'
                   : 'bg-white text-deep-espresso hover:bg-soft-lavender'
@@ -130,9 +142,19 @@ export function ProductCard({
         </div>
 
         <div className="flex items-center justify-between gap-2 pt-2 border-t-2 border-deep-espresso/10">
-          <span className="font-sans text-xl font-extrabold text-deep-espresso">
-            {formatPrice(product.price)}
-          </span>
+          <div>
+            <span className="font-sans text-xl font-extrabold text-deep-espresso block leading-none">
+              {formatPrice(product.price)}
+            </span>
+            <span
+              className={clsx(
+                'text-[10px] font-bold uppercase tracking-wider mt-1 block',
+                product.isAvailable ? 'text-emerald-700' : 'text-red-700'
+              )}
+            >
+              {product.isAvailable ? 'Available' : 'Unavailable'}
+            </span>
+          </div>
           <Button
             variant={product.isAvailable ? 'primary' : 'secondary'}
             size="sm"
