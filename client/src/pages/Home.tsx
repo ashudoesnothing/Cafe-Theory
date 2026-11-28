@@ -39,6 +39,27 @@ const CATEGORY_SHORTCUTS = [
   },
 ];
 
+const CAFE_GALLERY = [
+  {
+    title: 'Morning Espresso Bar',
+    caption: 'Dialed-in single-origin extractions every morning.',
+    image:
+      'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=700&auto=format&fit=crop&q=80',
+  },
+  {
+    title: '20-Hour Cold Brew',
+    caption: 'Slow-steeped for natural cocoa sweetness and clarity.',
+    image:
+      'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?w=700&auto=format&fit=crop&q=80',
+  },
+  {
+    title: 'Warm Café Atmosphere',
+    caption: 'Built for unhurried conversations and quiet focus.',
+    image:
+      'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=700&auto=format&fit=crop&q=80',
+  },
+];
+
 function ProductGridSkeleton() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -133,41 +154,41 @@ export default function Home() {
   };
 
   return (
-    <div className="space-y-10">
-      {/* 1. Hero Banner (compact height, balanced proportions) */}
-      <section className="relative overflow-hidden bg-soft-lavender border-3 border-deep-espresso rounded-2xl shadow-brutal-lg p-5 sm:p-8 lg:p-9">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-          <div className="lg:col-span-7 space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-caramel border-2 border-deep-espresso rounded-lg shadow-brutal-sm text-[11px] font-extrabold uppercase tracking-wider text-deep-espresso">
+    <div className="space-y-14">
+      {/* 1. Brand Hero — Visual Centerpiece */}
+      <section className="relative overflow-hidden bg-soft-lavender border-3 border-deep-espresso rounded-2xl shadow-brutal-lg p-6 sm:p-10 lg:p-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="lg:col-span-7 space-y-5">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-caramel border-2 border-deep-espresso rounded-lg shadow-brutal-sm text-xs font-extrabold uppercase tracking-wider text-deep-espresso">
               <Sparkles className="w-3.5 h-3.5" />
-              Freshly Roasted Daily
+              Specialty Coffee House
             </div>
 
-            <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.25rem] font-black text-deep-espresso leading-[1.08] tracking-tight">
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-black text-deep-espresso leading-[1.06] tracking-tight">
               Good Coffee.
-              <span className="block text-rich-plum mt-0.5">Better Mood.</span>
+              <span className="block text-rich-plum mt-1">Better Mood.</span>
             </h1>
 
-            <p className="font-sans text-xs sm:text-sm font-bold tracking-[0.28em] uppercase text-muted-brown">
+            <p className="font-sans text-xs sm:text-sm font-bold tracking-[0.3em] uppercase text-muted-brown">
               SIP • RELAX • REPEAT
             </p>
 
             <p className="font-sans text-sm sm:text-base text-deep-espresso/85 max-w-lg leading-relaxed">
-              Crafted single-origin espressos, slow-steeped cold brews, and warm
-              artisan bakes — made to order at Cup Theory.
+              Small-batch single-origin espressos, 20-hour cold brews, and warm
+              artisan bakes — crafted with patience and served fresh at Cup Theory.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+            <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
                 to="/menu"
-                className="btn-primary px-6 py-3 text-sm sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-espresso"
+                className="btn-primary px-7 py-3.5 text-sm sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-espresso"
               >
                 Explore Menu
                 <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </Link>
               <Link
                 to="/orders"
-                className="btn-secondary px-5 py-3 text-sm sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rich-plum"
+                className="btn-secondary px-6 py-3.5 text-sm sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rich-plum"
               >
                 Track Orders
               </Link>
@@ -176,7 +197,7 @@ export default function Home() {
 
           {/* Hero Coffee Photography */}
           <div className="lg:col-span-5">
-            <div className="relative aspect-[4/3] lg:aspect-[5/4] max-h-[320px] w-full rounded-2xl border-3 border-deep-espresso shadow-brutal overflow-hidden bg-caramel/20 group">
+            <div className="relative aspect-[4/3] lg:aspect-square max-h-[380px] w-full rounded-2xl border-3 border-deep-espresso shadow-brutal overflow-hidden bg-caramel/20 group">
               {!heroImgError ? (
                 <img
                   src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=900&auto=format&fit=crop&q=85"
@@ -189,16 +210,16 @@ export default function Home() {
                   CUP THEORY
                 </div>
               )}
-              <div className="absolute bottom-3 left-3 right-3 bg-warm-ivory/95 border-2 border-deep-espresso rounded-xl px-3.5 py-2.5 shadow-brutal-sm flex items-center justify-between">
+              <div className="absolute bottom-3.5 left-3.5 right-3.5 bg-warm-ivory/92 backdrop-blur-[2px] border-2 border-deep-espresso rounded-xl px-3.5 py-2.5 flex items-center justify-between">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-wider text-muted-brown">
                     House Signature
                   </p>
-                  <p className="font-display text-sm sm:text-base font-bold text-deep-espresso">
+                  <p className="font-display text-sm font-bold text-deep-espresso">
                     100% Arabica Single-Origin
                   </p>
                 </div>
-                <span className="px-2.5 py-1 bg-rich-plum text-white text-[11px] font-extrabold rounded-md border border-deep-espresso">
+                <span className="px-2 py-0.5 bg-rich-plum text-white text-[10px] font-extrabold rounded border border-deep-espresso">
                   FRESH
                 </span>
               </div>
@@ -207,12 +228,17 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 2. Category Shortcuts */}
-      <section aria-label="Browse by Category" className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-deep-espresso">
-            Browse by Craving
-          </h2>
+      {/* 2. Browse by Craving — Category Showcase */}
+      <section aria-label="Browse by Category" className="space-y-5">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest text-muted-brown mb-1">
+              Curated Chapters
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-deep-espresso">
+              Browse by Craving
+            </h2>
+          </div>
           <Link
             to="/menu"
             className="text-xs sm:text-sm font-bold text-rich-plum hover:underline inline-flex items-center gap-1"
@@ -226,9 +252,9 @@ export default function Home() {
             <Link
               key={cat.name}
               to={cat.to}
-              className="min-w-[240px] sm:min-w-0 snap-start card-brutal-hover bg-white p-3.5 flex items-center gap-3.5 group active:translate-x-[2px] active:translate-y-[2px] active:shadow-brutal-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rich-plum"
+              className="min-w-[250px] sm:min-w-0 snap-start bg-white border-2 border-deep-espresso rounded-xl shadow-brutal-sm hover:-translate-y-0.5 hover:shadow-brutal active:translate-x-[2px] active:translate-y-[2px] active:shadow-brutal-active transition-all p-4 flex items-center gap-4 group h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rich-plum"
             >
-              <div className="w-16 h-16 rounded-xl border-2 border-deep-espresso overflow-hidden bg-soft-lavender shrink-0">
+              <div className="w-20 h-20 rounded-xl border-2 border-deep-espresso overflow-hidden bg-soft-lavender shrink-0">
                 <img
                   src={cat.image}
                   alt={cat.name}
@@ -240,7 +266,7 @@ export default function Home() {
                 <h3 className="font-display text-lg font-bold text-deep-espresso group-hover:text-rich-plum transition-colors">
                   {cat.name}
                 </h3>
-                <p className="text-xs text-muted-brown line-clamp-2 mt-0.5 leading-snug">
+                <p className="text-xs text-muted-brown line-clamp-2 mt-1 leading-snug">
                   {cat.subtitle}
                 </p>
               </div>
@@ -250,13 +276,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. Best Sellers — The Good Stuff */}
-      <section className="space-y-5">
+      {/* 3. The Good Stuff — Curated Catalogue Picks */}
+      <section className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-rich-plum mb-1">
               <Flame className="w-4 h-4" />
-              Customer Favourites
+              Barista&apos;s Selection
             </div>
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-deep-espresso">
               The Good Stuff
@@ -304,7 +330,7 @@ export default function Home() {
       </section>
 
       {/* 4. Offers & Combos */}
-      <section className="space-y-5">
+      <section className="space-y-6">
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-caramel mb-1">
             <Sparkles className="w-4 h-4" />
@@ -318,7 +344,7 @@ export default function Home() {
         {isLoading ? (
           <OffersSkeleton />
         ) : offers.length === 0 ? (
-          <div className="card-brutal p-8 text-center bg-white space-y-2">
+          <div className="bg-white border-2 border-deep-espresso rounded-xl shadow-brutal-sm p-8 text-center space-y-2">
             <Tag className="w-7 h-7 text-caramel mx-auto" />
             <p className="font-display text-xl font-bold text-deep-espresso">
               No active offers at the moment
@@ -338,6 +364,103 @@ export default function Home() {
             ))}
           </div>
         )}
+      </section>
+
+      {/* 5. Brand Story — Our Coffee Philosophy */}
+      <section
+        aria-label="Our Coffee Philosophy"
+        className="bg-deep-espresso text-warm-ivory border-3 border-deep-espresso rounded-2xl shadow-brutal p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+      >
+        <div className="lg:col-span-7 space-y-5">
+          <span className="inline-block px-3 py-1 rounded-md bg-caramel text-deep-espresso text-xs font-extrabold uppercase tracking-widest">
+            Our Coffee Philosophy
+          </span>
+          <h2 className="font-display text-3xl sm:text-4xl font-black leading-tight">
+            Slow-Roasted Craft,
+            <span className="block text-soft-lavender">Served Without Shortcuts.</span>
+          </h2>
+          <p className="text-sm sm:text-base text-warm-ivory/80 leading-relaxed max-w-xl">
+            Every cup at Cup Theory starts with ethically sourced single-origin
+            Arabica beans, dialed in each morning for sweetness and balance. No
+            syrup-heavy shortcuts — just honest espresso, cold-steeped patience,
+            and warm kitchen pairings.
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+            {[
+              { title: 'Single-Origin', desc: '100% Arabica roasted fresh' },
+              { title: '20-Hour Steep', desc: 'Smooth, low-acid cold brew' },
+              { title: 'Made to Order', desc: 'Prepared fresh per ticket' },
+            ].map((pillar) => (
+              <div
+                key={pillar.title}
+                className="p-3.5 rounded-xl border border-warm-ivory/20 bg-white/5"
+              >
+                <p className="font-display font-bold text-caramel text-base">
+                  {pillar.title}
+                </p>
+                <p className="text-xs text-warm-ivory/75 mt-1">{pillar.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-5">
+          <div className="aspect-[4/3] rounded-2xl border-2 border-caramel overflow-hidden bg-warm-ivory/10">
+            <img
+              src="https://images.unsplash.com/photo-1511920170033-f8396924c348?w=800&auto=format&fit=crop&q=80"
+              alt="Pour-over and espresso craft at Cup Theory"
+              loading="lazy"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Café Experience Gallery */}
+      <section aria-label="The Cup Theory Experience" className="space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest text-muted-brown mb-1">
+              Inside the Café
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-deep-espresso">
+              The Cup Theory Experience
+            </h2>
+          </div>
+          <Link
+            to="/menu"
+            className="text-sm font-bold text-rich-plum hover:underline inline-flex items-center gap-1"
+          >
+            Order from the bar <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {CAFE_GALLERY.map((card) => (
+            <article
+              key={card.title}
+              className="bg-white border-2 border-deep-espresso rounded-xl shadow-brutal-sm overflow-hidden flex flex-col"
+            >
+              <div className="aspect-[16/10] border-b-2 border-deep-espresso overflow-hidden bg-soft-lavender/30">
+                <img
+                  src={card.image}
+                  alt={card.title}
+                  loading="lazy"
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div className="p-4">
+                <h3 className="font-display text-lg font-bold text-deep-espresso">
+                  {card.title}
+                </h3>
+                <p className="text-xs text-muted-brown mt-1 leading-relaxed">
+                  {card.caption}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
 
       <ProductDetailModal
