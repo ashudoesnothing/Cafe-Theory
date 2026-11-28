@@ -21,6 +21,7 @@ export default function Cart() {
   const { cart, isLoading, fetchCart, updateItem, removeItem, clearCart } =
     useCartStore();
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
     fetchCart();
@@ -62,6 +63,7 @@ export default function Cart() {
   const handleClear = async () => {
     try {
       await clearCart();
+      setConfirmClear(false);
       toast.success('Cart cleared');
     } catch {
       toast.error('Failed to clear cart');
@@ -103,10 +105,22 @@ export default function Cart() {
           </span>
         </div>
 
-        <Button variant="ghost" size="sm" onClick={handleClear}>
-          <Trash2 className="w-4 h-4" />
-          Clear Cart
-        </Button>
+        {confirmClear ? (
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-red-700">Clear all items?</span>
+            <Button variant="danger" size="sm" onClick={handleClear}>
+              Confirm
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setConfirmClear(false)}>
+              Cancel
+            </Button>
+          </div>
+        ) : (
+          <Button variant="ghost" size="sm" onClick={() => setConfirmClear(true)}>
+            <Trash2 className="w-4 h-4" />
+            Clear Cart
+          </Button>
+        )}
       </div>
 
       {hasUnavailable && (

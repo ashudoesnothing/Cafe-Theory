@@ -9,12 +9,14 @@ import { Badge } from '../common/Badge';
 export interface ProductCardProps {
   product: Product;
   onAddToCart: (product: Product) => Promise<void> | void;
+  onSelectProduct?: (product: Product) => void;
   showFavourite?: boolean;
 }
 
 export function ProductCard({
   product,
   onAddToCart,
+  onSelectProduct,
   showFavourite = true,
 }: ProductCardProps) {
   const [imgError, setImgError] = useState(false);
@@ -41,7 +43,13 @@ export function ProductCard({
       )}
     >
       {/* Image Container */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden border-b-2 border-deep-espresso bg-soft-lavender/40">
+      <div
+        onClick={() => onSelectProduct?.(product)}
+        className={clsx(
+          'relative aspect-[4/3] w-full overflow-hidden border-b-2 border-deep-espresso bg-soft-lavender/40',
+          onSelectProduct && 'cursor-pointer'
+        )}
+      >
         {product.image && !imgError ? (
           <img
             src={product.image}
@@ -98,7 +106,13 @@ export function ProductCard({
       {/* Content */}
       <div className="p-4 flex flex-col flex-1 justify-between gap-4">
         <div>
-          <h3 className="font-display text-lg font-bold text-deep-espresso leading-snug">
+          <h3
+            onClick={() => onSelectProduct?.(product)}
+            className={clsx(
+              'font-display text-lg font-bold text-deep-espresso leading-snug',
+              onSelectProduct && 'cursor-pointer hover:text-rich-plum transition-colors'
+            )}
+          >
             {product.name}
           </h3>
           {product.description && (

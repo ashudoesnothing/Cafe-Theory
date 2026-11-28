@@ -6,6 +6,7 @@ import { productApi, offerApi } from '../services/api';
 import { useCartStore } from '../store/cartStore';
 import type { Offer, Product } from '../types';
 import { ProductCard } from '../components/products/ProductCard';
+import { ProductDetailModal } from '../components/products/ProductDetailModal';
 import { OfferCard } from '../components/products/OfferCard';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 
@@ -14,6 +15,7 @@ export default function Home() {
   const [offers, setOffers] = useState<Offer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [heroImgError, setHeroImgError] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const addItem = useCartStore((s) => s.addItem);
 
   useEffect(() => {
@@ -35,9 +37,9 @@ export default function Home() {
     };
   }, []);
 
-  const handleAddProduct = async (product: Product) => {
+  const handleAddProduct = async (product: Product, quantity = 1) => {
     try {
-      await addItem(product.id, 1);
+      await addItem(product.id, quantity);
       toast.success(`${product.name} added to cart!`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to add to cart');
@@ -155,6 +157,7 @@ export default function Home() {
                 key={product.id}
                 product={product}
                 onAddToCart={handleAddProduct}
+                onSelectProduct={setSelectedProduct}
               />
             ))}
           </div>
@@ -187,6 +190,11 @@ export default function Home() {
           </div>
         )}
       </section>
+      <ProductDetailModal
+        product={selectedProduct}
+        onClose={() => setSelectedProduct(null)}
+        onAddToCart={handleAddProduct}
+      />
     </div>
   );
 }

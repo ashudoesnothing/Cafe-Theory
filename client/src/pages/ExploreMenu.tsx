@@ -7,6 +7,7 @@ import { productApi } from '../services/api';
 import { useCartStore } from '../store/cartStore';
 import type { Category, Product } from '../types';
 import { ProductCard } from '../components/products/ProductCard';
+import { ProductDetailModal } from '../components/products/ProductDetailModal';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { EmptyState } from '../components/common/EmptyState';
 import { Button } from '../components/common/Button';
@@ -23,17 +24,16 @@ export default function ExploreMenu() {
   const [debouncedSearch, setDebouncedSearch] = useState<string>(initialSearch);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   const addItem = useCartStore((s) => s.addItem);
 
   // Sync URL ?search= updates from Header
+  const paramSearch = searchParams.get('search') || '';
   useEffect(() => {
-    const paramSearch = searchParams.get('search') || '';
-    if (paramSearch !== searchQuery) {
-      setSearchQuery(paramSearch);
-      setDebouncedSearch(paramSearch);
-    }
-  }, [searchParams]);
+    setSearchQuery(paramSearch);
+    setDebouncedSearch(paramSearch);
+  }, [paramSearch]);
 
   // Debounce search input
   useEffect(() => {
@@ -89,9 +89,9 @@ export default function ExploreMenu() {
     setSearchParams({}, { replace: true });
   };
 
-  const handleAddToCart = async (product: Product) => {
+  const handleAddToCart = async (product: Product, quantity = 1) => {
     try {
-      await addItem(product.id, 1);
+      await addItem(product.id, quantity);
       toast.success(`${product.name} added to cart!`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to add to cart');
@@ -191,10 +191,17 @@ export default function ExploreMenu() {
               key={product.id}
               product={product}
               onAddToCart={handleAddToCart}
+              onSelectProduct={setSelectedProduct}
             />
           ))}
         </div>
       )}
+
+      <ProductDetailModal
+        product={selectedProduct}
+        onClose={() => setSelectedProduct(null)}
+        onAddToCart={handleAddToCart}
+      />
     </div>
   );
 }
