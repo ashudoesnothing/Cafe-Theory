@@ -16,7 +16,7 @@ async function main(): Promise<void> {
   await prisma.category.deleteMany();
   await prisma.customer.deleteMany();
 
-  // 1. Seed Categories (8 categories as required)
+  // 1. Seed Categories (8 categories)
   const categoriesData = [
     {
       name: 'Hot Coffee',
@@ -74,9 +74,8 @@ async function main(): Promise<void> {
     categoryMap[cat.slug] = created.id;
   }
 
-  // 2. Seed Products
+  // 2. Seed Products (27 products)
   const productsData = [
-    // Hot Coffee
     {
       name: 'Mocha Delight',
       description: 'Rich double-shot espresso folded into dark Belgian chocolate and velvety steamed milk.',
@@ -122,8 +121,6 @@ async function main(): Promise<void> {
       isAvailable: true,
       isFeatured: false,
     },
-
-    // Cold Coffee
     {
       name: 'Iced Americano',
       description: 'Chilled double-shot espresso poured over crystal ice and filtered cold water.',
@@ -160,8 +157,6 @@ async function main(): Promise<void> {
       isAvailable: false,
       isFeatured: false,
     },
-
-    // Tea
     {
       name: 'Masala Chai',
       description: 'Assam black tea simmered with crushed cardamom, ginger, cinnamon, and whole milk.',
@@ -189,8 +184,6 @@ async function main(): Promise<void> {
       isAvailable: true,
       isFeatured: false,
     },
-
-    // Refreshers
     {
       name: 'Peach Mint Fizz',
       description: 'Sparkling white peach cooler muddled with fresh garden mint and lime.',
@@ -218,8 +211,6 @@ async function main(): Promise<void> {
       isAvailable: true,
       isFeatured: false,
     },
-
-    // Snacks
     {
       name: 'Chocolate Brownie',
       description: 'Dense, fudgy dark-chocolate brownie with a crackly top and roasted walnut crunch.',
@@ -247,8 +238,6 @@ async function main(): Promise<void> {
       isAvailable: true,
       isFeatured: false,
     },
-
-    // Sandwiches
     {
       name: 'Grilled Paneer Sandwich',
       description: 'Smoky spiced paneer, bell peppers, and mint mayo pressed on artisan sourdough.',
@@ -276,8 +265,6 @@ async function main(): Promise<void> {
       isAvailable: true,
       isFeatured: false,
     },
-
-    // Desserts
     {
       name: 'Classic Tiramisu',
       description: 'Espresso-soaked savoiardi layered with whipped mascarpone and dark cocoa.',
@@ -305,8 +292,6 @@ async function main(): Promise<void> {
       isAvailable: true,
       isFeatured: false,
     },
-
-    // Combos (also linked to Offers)
     {
       name: 'Morning Kickstart Combo',
       description: 'Double Espresso paired with a warm, flaky Butter Croissant.',
@@ -336,7 +321,7 @@ async function main(): Promise<void> {
     },
   ];
 
-  const productMap: Record<string, string> = {};
+  const productMap: Record<string, { id: string; price: number }> = {};
   for (const prod of productsData) {
     const { categorySlug, ...rest } = prod;
     const created = await prisma.product.create({
@@ -345,10 +330,10 @@ async function main(): Promise<void> {
         categoryId: categoryMap[categorySlug],
       },
     });
-    productMap[prod.name] = created.id;
+    productMap[prod.name] = { id: created.id, price: created.price };
   }
 
-  // 3. Seed Promotional Offers (linked to Combo products for Add-to-Cart support)
+  // 3. Seed Promotional Offers
   await prisma.offer.createMany({
     data: [
       {
@@ -358,7 +343,7 @@ async function main(): Promise<void> {
         discountedPrice: 229,
         image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&auto=format&fit=crop&q=80',
         isActive: true,
-        productId: productMap['Morning Kickstart Combo'],
+        productId: productMap['Morning Kickstart Combo'].id,
       },
       {
         name: 'Chill & Munch Deal',
@@ -367,7 +352,7 @@ async function main(): Promise<void> {
         discountedPrice: 299,
         image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=600&auto=format&fit=crop&q=80',
         isActive: true,
-        productId: productMap['Chill & Munch Combo'],
+        productId: productMap['Chill & Munch Combo'].id,
       },
       {
         name: 'High Tea Special',
@@ -376,12 +361,12 @@ async function main(): Promise<void> {
         discountedPrice: 369,
         image: 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=600&auto=format&fit=crop&q=80',
         isActive: true,
-        productId: productMap['High Tea Special'],
+        productId: productMap['High Tea Special'].id,
       },
     ],
   });
 
-  // 4. Seed Demo Customer
+  // 4. Seed Demo Customers
   const passwordHash = await bcrypt.hash('CupTheory123!', 12);
   const demoCustomer = await prisma.customer.create({
     data: {
@@ -392,56 +377,128 @@ async function main(): Promise<void> {
     },
   });
 
-  // 5. Seed a sample completed order for demo customer so Order History has data immediately
-  const sampleSubtotal = 229 + 149;
-  const sampleTax = Math.round(sampleSubtotal * 0.05 * 100) / 100;
-  const sampleTotal = sampleSubtotal + sampleTax;
-
-  await prisma.order.create({
+  const aarav = await prisma.customer.create({
     data: {
-      orderNumber: 'CT-100101',
-      customerId: demoCustomer.id,
-      subtotal: sampleSubtotal,
-      tax: sampleTax,
-      total: sampleTotal,
-      orderType: 'dine-in',
-      paymentMethod: 'upi',
-      paymentStatus: 'paid',
-      status: 'completed',
-      customerName: demoCustomer.name,
-      customerEmail: demoCustomer.email,
-      customerPhone: demoCustomer.phone,
-      items: {
-        create: [
-          {
-            productId: productMap['Mocha Delight'],
-            productName: 'Mocha Delight',
-            unitPrice: 229,
-            quantity: 1,
-            subtotal: 229,
-          },
-          {
-            productId: productMap['Chocolate Brownie'],
-            productName: 'Chocolate Brownie',
-            unitPrice: 149,
-            quantity: 1,
-            subtotal: 149,
-          },
-        ],
-      },
-      statusHistory: {
-        create: [
-          { status: 'pending', note: 'Order placed by customer' },
-          { status: 'confirmed', note: 'Order confirmed by barista' },
-          { status: 'preparing', note: 'Brewing in progress' },
-          { status: 'ready', note: 'Ready at counter' },
-          { status: 'completed', note: 'Picked up by customer' },
-        ],
-      },
+      name: 'Aarav Mehta',
+      email: 'aarav@cuptheory.com',
+      passwordHash,
+      phone: '+91 98111 22334',
     },
   });
 
-  console.log('✅ Seeded 8 categories, 27 products, 3 offers, 1 demo customer, and 1 sample order.');
+  const priya = await prisma.customer.create({
+    data: {
+      name: 'Priya Nair',
+      email: 'priya@cuptheory.com',
+      passwordHash,
+      phone: '+91 98222 33445',
+    },
+  });
+
+  // 5. Seed 28 Realistic Orders across the last 30 days
+  const customers = [demoCustomer, aarav, priya];
+  const orderBlueprints: Array<{
+    daysAgo: number;
+    hour: number;
+    customerIdx: number;
+    orderType: 'dine-in' | 'takeaway';
+    paymentMethod: 'upi' | 'card' | 'cash';
+    paymentStatus: 'paid' | 'pending';
+    status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'completed' | 'cancelled';
+    items: Array<[string, number]>;
+  }> = [
+    { daysAgo: 28, hour: 9, customerIdx: 0, orderType: 'dine-in', paymentMethod: 'upi', paymentStatus: 'paid', status: 'completed', items: [['Mocha Delight', 2], ['Butter Croissant', 1]] },
+    { daysAgo: 26, hour: 11, customerIdx: 1, orderType: 'takeaway', paymentMethod: 'card', paymentStatus: 'paid', status: 'completed', items: [['Caffè Latte', 1], ['Chocolate Brownie', 1]] },
+    { daysAgo: 24, hour: 16, customerIdx: 2, orderType: 'dine-in', paymentMethod: 'upi', paymentStatus: 'paid', status: 'completed', items: [['Iced Americano', 2], ['Grilled Paneer Sandwich', 1]] },
+    { daysAgo: 22, hour: 10, customerIdx: 0, orderType: 'dine-in', paymentMethod: 'cash', paymentStatus: 'paid', status: 'completed', items: [['Espresso', 2], ['Butter Croissant', 2]] },
+    { daysAgo: 20, hour: 17, customerIdx: 1, orderType: 'dine-in', paymentMethod: 'upi', paymentStatus: 'paid', status: 'completed', items: [['Cold Brew', 1], ['Classic Tiramisu', 1]] },
+    { daysAgo: 19, hour: 13, customerIdx: 2, orderType: 'takeaway', paymentMethod: 'card', paymentStatus: 'paid', status: 'completed', items: [['Classic Club Sandwich', 1], ['Lemon Iced Tea', 1]] },
+    { daysAgo: 17, hour: 19, customerIdx: 0, orderType: 'dine-in', paymentMethod: 'upi', paymentStatus: 'paid', status: 'completed', items: [['Mocha Delight', 1], ['Baked Cheesecake', 1]] },
+    { daysAgo: 16, hour: 8, customerIdx: 1, orderType: 'takeaway', paymentMethod: 'upi', paymentStatus: 'paid', status: 'completed', items: [['Morning Kickstart Combo', 2]] },
+    { daysAgo: 14, hour: 15, customerIdx: 2, orderType: 'dine-in', paymentMethod: 'card', paymentStatus: 'paid', status: 'completed', items: [['Matcha Latte', 1], ['Blueberry Muffin', 2]] },
+    { daysAgo: 13, hour: 18, customerIdx: 0, orderType: 'dine-in', paymentMethod: 'upi', paymentStatus: 'paid', status: 'completed', items: [['Chill & Munch Combo', 1], ['Cappuccino', 1]] },
+    { daysAgo: 12, hour: 10, customerIdx: 1, orderType: 'takeaway', paymentMethod: 'cash', paymentStatus: 'paid', status: 'completed', items: [['Caffè Latte', 2], ['Chocolate Brownie', 2]] },
+    { daysAgo: 11, hour: 20, customerIdx: 2, orderType: 'dine-in', paymentMethod: 'upi', paymentStatus: 'paid', status: 'cancelled', items: [['Affogato', 1]] },
+    { daysAgo: 10, hour: 12, customerIdx: 0, orderType: 'dine-in', paymentMethod: 'card', paymentStatus: 'paid', status: 'completed', items: [['Iced Caramel Latte', 2], ['Pesto Veggie Wrap', 1]] },
+    { daysAgo: 9, hour: 17, customerIdx: 1, orderType: 'dine-in', paymentMethod: 'upi', paymentStatus: 'paid', status: 'completed', items: [['High Tea Special', 1], ['Masala Chai', 1]] },
+    { daysAgo: 8, hour: 9, customerIdx: 2, orderType: 'takeaway', paymentMethod: 'upi', paymentStatus: 'paid', status: 'completed', items: [['Flat White', 2], ['Butter Croissant', 1]] },
+    { daysAgo: 7, hour: 14, customerIdx: 0, orderType: 'dine-in', paymentMethod: 'card', paymentStatus: 'paid', status: 'completed', items: [['Iced Americano', 2], ['Chocolate Brownie', 1]] },
+    { daysAgo: 6, hour: 18, customerIdx: 1, orderType: 'dine-in', paymentMethod: 'upi', paymentStatus: 'paid', status: 'completed', items: [['Mocha Delight', 2], ['Classic Tiramisu', 1]] },
+    { daysAgo: 5, hour: 11, customerIdx: 2, orderType: 'takeaway', paymentMethod: 'upi', paymentStatus: 'paid', status: 'completed', items: [['Cold Brew', 2], ['Grilled Paneer Sandwich', 1]] },
+    { daysAgo: 4, hour: 16, customerIdx: 0, orderType: 'dine-in', paymentMethod: 'cash', paymentStatus: 'paid', status: 'completed', items: [['Caffè Latte', 2], ['Peach Mint Fizz', 1]] },
+    { daysAgo: 3, hour: 10, customerIdx: 1, orderType: 'takeaway', paymentMethod: 'upi', paymentStatus: 'paid', status: 'completed', items: [['Espresso', 1], ['Mocha Delight', 1], ['Chocolate Brownie', 1]] },
+    { daysAgo: 2, hour: 17, customerIdx: 2, orderType: 'dine-in', paymentMethod: 'card', paymentStatus: 'paid', status: 'completed', items: [['Mango Smoothie', 2], ['Classic Club Sandwich', 1]] },
+    { daysAgo: 1, hour: 11, customerIdx: 0, orderType: 'dine-in', paymentMethod: 'upi', paymentStatus: 'paid', status: 'completed', items: [['Caffè Latte', 1], ['Chocolate Brownie', 2]] },
+    { daysAgo: 1, hour: 19, customerIdx: 1, orderType: 'takeaway', paymentMethod: 'upi', paymentStatus: 'paid', status: 'completed', items: [['Iced Americano', 1], ['Baked Cheesecake', 1]] },
+    { daysAgo: 0, hour: 9, customerIdx: 2, orderType: 'dine-in', paymentMethod: 'upi', paymentStatus: 'paid', status: 'completed', items: [['Mocha Delight', 2], ['Butter Croissant', 2]] },
+    { daysAgo: 0, hour: 12, customerIdx: 0, orderType: 'takeaway', paymentMethod: 'card', paymentStatus: 'paid', status: 'ready', items: [['Cold Brew', 1], ['Grilled Paneer Sandwich', 1]] },
+    { daysAgo: 0, hour: 14, customerIdx: 1, orderType: 'dine-in', paymentMethod: 'upi', paymentStatus: 'pending', status: 'preparing', items: [['Caffè Latte', 2], ['Blueberry Muffin', 1]] },
+    { daysAgo: 0, hour: 16, customerIdx: 2, orderType: 'takeaway', paymentMethod: 'cash', paymentStatus: 'pending', status: 'confirmed', items: [['Iced Caramel Latte', 1], ['Chocolate Brownie', 1]] },
+    { daysAgo: 0, hour: 18, customerIdx: 0, orderType: 'dine-in', paymentMethod: 'upi', paymentStatus: 'pending', status: 'pending', items: [['Mocha Delight', 1], ['Classic Tiramisu', 1]] },
+  ];
+
+  const now = new Date();
+  for (let i = 0; i < orderBlueprints.length; i++) {
+    const bp = orderBlueprints[i];
+    const cust = customers[bp.customerIdx];
+    const createdAt = new Date(now);
+    createdAt.setDate(createdAt.getDate() - bp.daysAgo);
+    createdAt.setHours(bp.hour, (i * 11) % 55, 0, 0);
+    if (createdAt > now) {
+      createdAt.setTime(now.getTime() - (orderBlueprints.length - i) * 600_000);
+    }
+
+    const orderItems = bp.items.map(([name, qty]) => {
+      const prod = productMap[name];
+      const subtotal = Math.round(prod.price * qty * 100) / 100;
+      return {
+        productId: prod.id,
+        productName: name,
+        unitPrice: prod.price,
+        quantity: qty,
+        subtotal,
+      };
+    });
+
+    const subtotal = Math.round(
+      orderItems.reduce((s, item) => s + item.subtotal, 0) * 100
+    ) / 100;
+    const tax = Math.round(subtotal * 0.05 * 100) / 100;
+    const total = Math.round((subtotal + tax) * 100) / 100;
+
+    await prisma.order.create({
+      data: {
+        orderNumber: `CT-${100101 + i}`,
+        customerId: cust.id,
+        subtotal,
+        tax,
+        total,
+        orderType: bp.orderType,
+        paymentMethod: bp.paymentMethod,
+        paymentStatus: bp.paymentStatus,
+        status: bp.status,
+        customerName: cust.name,
+        customerEmail: cust.email,
+        customerPhone: cust.phone,
+        createdAt,
+        updatedAt: createdAt,
+        items: { create: orderItems },
+        statusHistory: {
+          create: [
+            {
+              status: bp.status,
+              note: `Order ${bp.status} (${bp.orderType})`,
+              createdAt,
+            },
+          ],
+        },
+      },
+    });
+  }
+
+  console.log(
+    '✅ Seeded 8 categories, 27 products, 3 offers, 3 customers, and 28 orders across 30 days.'
+  );
 }
 
 main()
