@@ -1,7 +1,8 @@
 import { useState, useCallback, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
-import { AdminSidebar, ADMIN_NAV_ITEMS } from './AdminSidebar';
+import { AdminSidebar } from './AdminSidebar';
+import { ADMIN_NAV_ITEMS } from './adminNavItems';
 import { AdminTopNav } from './AdminTopNav';
 import { adminApi } from '../../services/adminApi';
 import type {

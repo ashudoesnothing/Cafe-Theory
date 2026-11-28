@@ -16,7 +16,16 @@ import Register from './pages/Register';
 import { AdminLayout } from './components/admin/AdminLayout';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import { AdminOrdersList, AdminOrderDetail } from './pages/admin/AdminOrders';
-import { AdminSectionPlaceholder } from './pages/admin/AdminSectionPlaceholder';
+import AdminMenu from './pages/admin/AdminMenu';
+import AdminAnalytics from './pages/admin/AdminAnalytics';
+import {
+  AdminInsightsPage,
+  AdminForecastingPage,
+  AdminInventoryPage,
+  AdminFinancialsPage,
+  AdminReportsPage,
+  AdminSettingsPage,
+} from './pages/admin/AdminModules';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuthStore();
@@ -105,78 +114,14 @@ export default function App() {
           <Route index element={<AdminDashboard />} />
           <Route path="orders" element={<AdminOrdersList />} />
           <Route path="orders/:id" element={<AdminOrderDetail />} />
-          <Route
-            path="menu"
-            element={
-              <AdminSectionPlaceholder
-                title="Menu & Products"
-                description="Full menu item management, pricing, and availability controls will be built in the Menu & Products module."
-              />
-            }
-          />
-          <Route
-            path="analytics"
-            element={
-              <AdminSectionPlaceholder
-                title="Analytics"
-                description="Deep-dive cohort, category, and customer retention analytics will be expanded here."
-              />
-            }
-          />
-          <Route
-            path="insights"
-            element={
-              <AdminSectionPlaceholder
-                title="Smart Insights"
-                description="Automated anomaly detection and trend explanations powered by your Cup Theory order history."
-              />
-            }
-          />
-          <Route
-            path="forecasting"
-            element={
-              <AdminSectionPlaceholder
-                title="Sales Forecasting"
-                description="Demand projection models for peak hours and seasonal menu planning."
-              />
-            }
-          />
-          <Route
-            path="inventory"
-            element={
-              <AdminSectionPlaceholder
-                title="Inventory"
-                description="Ingredient stock levels, supplier tracking, and low-stock reorder thresholds will be configured here."
-              />
-            }
-          />
-          <Route
-            path="financials"
-            element={
-              <AdminSectionPlaceholder
-                title="Financials"
-                description="COGS, operating expenses, and gross/net profit ledgers will be managed here."
-              />
-            }
-          />
-          <Route
-            path="reports"
-            element={
-              <AdminSectionPlaceholder
-                title="One-Click Reports"
-                description="Exportable daily, weekly, and monthly CSV/PDF café summaries."
-              />
-            }
-          />
-          <Route
-            path="settings"
-            element={
-              <AdminSectionPlaceholder
-                title="Settings"
-                description="Store hours, tax rates, and Admin Portal configuration."
-              />
-            }
-          />
+          <Route path="menu" element={<AdminMenu />} />
+          <Route path="analytics" element={<AdminAnalytics />} />
+          <Route path="insights" element={<AdminInsightsPage />} />
+          <Route path="forecasting" element={<AdminForecastingPage />} />
+          <Route path="inventory" element={<AdminInventoryPage />} />
+          <Route path="financials" element={<AdminFinancialsPage />} />
+          <Route path="reports" element={<AdminReportsPage />} />
+          <Route path="settings" element={<AdminSettingsPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

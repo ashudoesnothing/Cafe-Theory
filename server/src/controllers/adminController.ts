@@ -52,3 +52,34 @@ export async function getOrderById(req: Request, res: Response): Promise<void> {
   const order = await adminService.getAdminOrderById(String(req.params.id));
   res.json({ success: true, data: order });
 }
+
+export async function updateOrderStatus(req: Request, res: Response): Promise<void> {
+  const order = await adminService.updateAdminOrderStatus(
+    String(req.params.id),
+    req.body
+  );
+  res.json({ success: true, data: order });
+}
+
+export async function getProducts(_req: Request, res: Response): Promise<void> {
+  const data = await adminService.getAdminProducts();
+  res.json({ success: true, data });
+}
+
+export async function updateProduct(req: Request, res: Response): Promise<void> {
+  const product = await adminService.updateAdminProduct(
+    String(req.params.id),
+    req.body
+  );
+  res.json({ success: true, data: product });
+}
+
+export async function createProduct(req: Request, res: Response): Promise<void> {
+  const product = await adminService.createAdminProduct(req.body);
+  res.status(201).json({ success: true, data: product });
+}
+
+export async function getAnalytics(_req: Request, res: Response): Promise<void> {
+  const data = await adminService.getAdminAnalytics();
+  res.json({ success: true, data });
+}

@@ -1,5 +1,5 @@
 import { prisma } from '../utils/prisma';
-import { NotFoundError } from '../utils/errors';
+import { NotFoundError, ValidationError } from '../utils/errors';
 
 export type DateRangePreset =
   | 'today'
@@ -611,4 +611,218 @@ export async function getAdminOrderById(id: string) {
   }
 
   return order;
+}
+
+const VALID_ORDER_STATUSES = [
+  'pending',
+  'confirmed',
+  'preparing',
+  'ready',
+  'completed',
+  'cancelled',
+] as const;
+
+const VALID_PAYMENT_STATUSES = ['pending', 'paid', 'failed'] as const;
+
+export async function updateAdminOrderStatus(
+  id: string,
+  input: { status?: string; paymentStatus?: string; note?: string }
+) {
+  const existing = await prisma.order.findUnique({ where: { id } });
+  if (!existing) {
+    throw new NotFoundError('Order not found');
+  }
+
+  if (
+    input.status &&
+    !VALID_ORDER_STATUSES.includes(input.status as (typeof VALID_ORDER_STATUSES)[number])
+  ) {
+    throw new ValidationError('Invalid order status');
+  }
+
+  if (
+    input.paymentStatus &&
+    !VALID_PAYMENT_STATUSES.includes(
+      input.paymentStatus as (typeof VALID_PAYMENT_STATUSES)[number]
+    )
+  ) {
+    throw new ValidationError('Invalid payment status');
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.order.update({
+      where: { id },
+      data: {
+        ...(input.status ? { status: input.status } : {}),
+        ...(input.paymentStatus ? { paymentStatus: input.paymentStatus } : {}),
+      },
+      include: {
+        items: true,
+        customer: {
+          select: { id: true, name: true, email: true, phone: true },
+        },
+        statusHistory: {
+          orderBy: { createdAt: 'asc' },
+        },
+      },
+    });
+
+    if (input.status && input.status !== existing.status) {
+      await tx.orderStatusHistory.create({
+        data: {
+          orderId: id,
+          status: input.status,
+          note: input.note || `Updated to ${input.status} by Admin`,
+        },
+      });
+    }
+
+    return tx.order.findUnique({
+      where: { id: updated.id },
+      include: {
+        items: true,
+        customer: {
+          select: { id: true, name: true, email: true, phone: true },
+        },
+        statusHistory: {
+          orderBy: { createdAt: 'asc' },
+        },
+      },
+    });
+  });
+}
+
+export async function getAdminProducts() {
+  const [products, categories] = await Promise.all([
+    prisma.product.findMany({
+      include: { category: true },
+      orderBy: [{ category: { sortOrder: 'asc' } }, { name: 'asc' }],
+    }),
+    prisma.category.findMany({
+      orderBy: { sortOrder: 'asc' },
+    }),
+  ]);
+  return { products, categories };
+}
+
+export async function updateAdminProduct(
+  id: string,
+  input: { isAvailable?: boolean; isFeatured?: boolean; price?: number }
+) {
+  const existing = await prisma.product.findUnique({ where: { id } });
+  if (!existing) {
+    throw new NotFoundError('Product not found');
+  }
+
+  if (input.price !== undefined && (Number.isNaN(input.price) || input.price <= 0)) {
+    throw new ValidationError('Price must be greater than 0');
+  }
+
+  return prisma.product.update({
+    where: { id },
+    data: {
+      ...(input.isAvailable !== undefined ? { isAvailable: input.isAvailable } : {}),
+      ...(input.isFeatured !== undefined ? { isFeatured: input.isFeatured } : {}),
+      ...(input.price !== undefined ? { price: input.price } : {}),
+    },
+    include: { category: true },
+  });
+}
+
+export async function createAdminProduct(input: {
+  name: string;
+  description?: string;
+  price: number;
+  categoryId: string;
+  image?: string;
+  isAvailable?: boolean;
+  isFeatured?: boolean;
+}) {
+  if (!input.name || input.name.trim().length < 2) {
+    throw new ValidationError('Product name must be at least 2 characters');
+  }
+  if (!input.price || input.price <= 0) {
+    throw new ValidationError('Price must be greater than 0');
+  }
+
+  return prisma.product.create({
+    data: {
+      name: input.name.trim(),
+      description: input.description?.trim() || null,
+      price: Number(input.price),
+      categoryId: input.categoryId,
+      image: input.image?.trim() || null,
+      isAvailable: input.isAvailable ?? true,
+      isFeatured: input.isFeatured ?? false,
+    },
+    include: { category: true },
+  });
+}
+
+export async function getAdminAnalytics() {
+  const [orders, customerCount] = await Promise.all([
+    prisma.order.findMany({
+      where: { status: { not: 'cancelled' } },
+      include: {
+        items: {
+          include: {
+            product: { include: { category: true } },
+          },
+        },
+      },
+    }),
+    prisma.customer.count(),
+  ]);
+
+  const categoryMap = new Map<string, { name: string; revenue: number; units: number }>();
+  const orderTypeMap = new Map<string, { type: string; count: number; revenue: number }>();
+  const paymentMap = new Map<string, { method: string; count: number; revenue: number }>();
+
+  let totalRevenue = 0;
+  let totalTax = 0;
+
+  for (const o of orders) {
+    totalRevenue += o.total;
+    totalTax += o.tax;
+
+    const ot = orderTypeMap.get(o.orderType) || { type: o.orderType, count: 0, revenue: 0 };
+    ot.count += 1;
+    ot.revenue += o.total;
+    orderTypeMap.set(o.orderType, ot);
+
+    const pm = paymentMap.get(o.paymentMethod) || {
+      method: o.paymentMethod,
+      count: 0,
+      revenue: 0,
+    };
+    pm.count += 1;
+    pm.revenue += o.total;
+    paymentMap.set(o.paymentMethod, pm);
+
+    for (const item of o.items) {
+      const catName = item.product?.category?.name || 'Uncategorized';
+      const c = categoryMap.get(catName) || { name: catName, revenue: 0, units: 0 };
+      c.revenue += item.subtotal;
+      c.units += item.quantity;
+      categoryMap.set(catName, c);
+    }
+  }
+
+  return {
+    totalOrders: orders.length,
+    totalCustomers: customerCount,
+    totalRevenue: Math.round(totalRevenue * 100) / 100,
+    totalTax: Math.round(totalTax * 100) / 100,
+    categoryBreakdown: Array.from(categoryMap.values())
+      .map((c) => ({ ...c, revenue: Math.round(c.revenue * 100) / 100 }))
+      .sort((a, b) => b.revenue - a.revenue),
+    orderTypeSplit: Array.from(orderTypeMap.values()).map((o) => ({
+      ...o,
+      revenue: Math.round(o.revenue * 100) / 100,
+    })),
+    paymentMethodSplit: Array.from(paymentMap.values()).map((p) => ({
+      ...p,
+      revenue: Math.round(p.revenue * 100) / 100,
+    })),
+  };
 }
