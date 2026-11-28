@@ -20,6 +20,8 @@
     "postinstall": "cd client && npm install && cd ../server && npm install"
   },
   "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "bcryptjs": "^3.0.3",
     "concurrently": "^9.1.2",
     "prisma": "^6.8.2",
     "tsx": "^4.19.4",
