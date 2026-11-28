@@ -1,0 +1,29 @@
+import { useState, useEffect } from 'react';
+import { Outlet } from 'react-router-dom';
+import { Sidebar } from '../navigation/Sidebar';
+import { Header } from './Header';
+import { useCartStore } from '../../store/cartStore';
+
+export function AppLayout() {
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const fetchCart = useCartStore((s) => s.fetchCart);
+
+  useEffect(() => {
+    fetchCart();
+  }, [fetchCart]);
+
+  return (
+    <div className="min-h-screen flex bg-warm-ivory text-deep-espresso">
+      <Sidebar
+        isCollapsed={isCollapsed}
+        onToggleCollapse={() => setIsCollapsed((prev) => !prev)}
+      />
+      <div className="flex-1 flex flex-col min-w-0">
+        <Header />
+        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-10 max-w-7xl w-full mx-auto">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

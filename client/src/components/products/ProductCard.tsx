@@ -1,0 +1,129 @@
+import { useState } from 'react';
+import { Heart, Plus, Coffee } from 'lucide-react';
+import { clsx } from 'clsx';
+import type { Product } from '../../types';
+import { formatPrice } from '../../utils/format';
+import { Button } from '../common/Button';
+import { Badge } from '../common/Badge';
+
+export interface ProductCardProps {
+  product: Product;
+  onAddToCart: (product: Product) => Promise<void> | void;
+  showFavourite?: boolean;
+}
+
+export function ProductCard({
+  product,
+  onAddToCart,
+  showFavourite = true,
+}: ProductCardProps) {
+  const [imgError, setImgError] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
+  const [isFavourited, setIsFavourited] = useState(false);
+
+  const handleAdd = async () => {
+    if (!product.isAvailable || isAdding) return;
+    setIsAdding(true);
+    try {
+      await onAddToCart(product);
+    } finally {
+      setIsAdding(false);
+    }
+  };
+
+  return (
+    <article
+      className={clsx(
+        'card-brutal flex flex-col overflow-hidden bg-white',
+        product.isAvailable
+          ? 'hover:-translate-y-1 hover:shadow-brutal-hover'
+          : 'opacity-80 bg-warm-ivory'
+      )}
+    >
+      {/* Image Container */}
+      <div className="relative aspect-[4/3] w-full overflow-hidden border-b-2 border-deep-espresso bg-soft-lavender/40">
+        {product.image && !imgError ? (
+          <img
+            src={product.image}
+            alt={product.name}
+            onError={() => setImgError(true)}
+            className={clsx(
+              'w-full h-full object-cover transition-transform duration-300',
+              product.isAvailable && 'hover:scale-105',
+              !product.isAvailable && 'grayscale'
+            )}
+            loading="lazy"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-soft-lavender">
+            <Coffee className="w-12 h-12 text-rich-plum/60" />
+          </div>
+        )}
+
+        {/* Top-left Category Badge */}
+        {product.category && (
+          <div className="absolute top-3 left-3">
+            <Badge variant="default" className="shadow-brutal-sm">
+              {product.category.name}
+            </Badge>
+          </div>
+        )}
+
+        {/* Top-right Favourite or Unavailable */}
+        {!product.isAvailable ? (
+          <div className="absolute top-3 right-3">
+            <Badge variant="danger" className="shadow-brutal-sm">
+              Unavailable
+            </Badge>
+          </div>
+        ) : (
+          showFavourite && (
+            <button
+              type="button"
+              onClick={() => setIsFavourited((prev) => !prev)}
+              aria-label={isFavourited ? 'Remove from favourites' : 'Add to favourites'}
+              className={clsx(
+                'absolute top-3 right-3 w-9 h-9 rounded-lg border-2 border-deep-espresso flex items-center justify-center transition-all shadow-brutal-sm cursor-pointer',
+                isFavourited
+                  ? 'bg-rich-plum text-white'
+                  : 'bg-white text-deep-espresso hover:bg-soft-lavender'
+              )}
+            >
+              <Heart className={clsx('w-4 h-4', isFavourited && 'fill-current')} />
+            </button>
+          )
+        )}
+      </div>
+
+      {/* Content */}
+      <div className="p-4 flex flex-col flex-1 justify-between gap-4">
+        <div>
+          <h3 className="font-display text-lg font-bold text-deep-espresso leading-snug">
+            {product.name}
+          </h3>
+          {product.description && (
+            <p className="text-xs text-muted-brown mt-1.5 line-clamp-2 leading-relaxed">
+              {product.description}
+            </p>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between gap-2 pt-2 border-t-2 border-deep-espresso/10">
+          <span className="font-sans text-xl font-extrabold text-deep-espresso">
+            {formatPrice(product.price)}
+          </span>
+          <Button
+            variant={product.isAvailable ? 'primary' : 'secondary'}
+            size="sm"
+            disabled={!product.isAvailable}
+            isLoading={isAdding}
+            onClick={handleAdd}
+          >
+            <Plus className="w-4 h-4" />
+            {product.isAvailable ? 'Add to Cart' : 'Sold Out'}
+          </Button>
+        </div>
+      </div>
+    </article>
+  );
+}

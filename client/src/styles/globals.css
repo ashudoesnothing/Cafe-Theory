@@ -1,0 +1,111 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #FFF9F1;
+    color: #392536;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #E9DDF7;
+    color: #392536;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #FFF9F1;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #8B7168;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #6944A5;
+  }
+}
+
+@layer components {
+  .btn-brutal {
+    @apply inline-flex items-center justify-center gap-2 font-sans font-semibold
+           border-2 border-deep-espresso rounded-lg
+           transition-all duration-150 ease-out cursor-pointer
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0;
+  }
+
+  .btn-primary {
+    @apply btn-brutal bg-rich-plum text-white shadow-brutal
+           hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-brutal-hover
+           active:translate-x-[2px] active:translate-y-[2px] active:shadow-brutal-active;
+  }
+
+  .btn-secondary {
+    @apply btn-brutal bg-white text-deep-espresso shadow-brutal-sm
+           hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-brutal hover:bg-soft-lavender/40
+           active:translate-x-[2px] active:translate-y-[2px] active:shadow-brutal-active;
+  }
+
+  .btn-caramel {
+    @apply btn-brutal bg-caramel text-deep-espresso shadow-brutal
+           hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-brutal-hover
+           active:translate-x-[2px] active:translate-y-[2px] active:shadow-brutal-active;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 font-sans font-semibold
+           border-2 border-deep-espresso rounded-lg bg-transparent text-deep-espresso
+           transition-all duration-150 hover:bg-soft-lavender cursor-pointer
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .card-brutal {
+    @apply bg-white border-2 border-deep-espresso rounded-xl shadow-brutal
+           transition-all duration-200;
+  }
+
+  .card-brutal-hover {
+    @apply card-brutal hover:-translate-y-1 hover:shadow-brutal-hover;
+  }
+
+  .input-brutal {
+    @apply w-full px-4 py-3 bg-white border-2 border-deep-espresso rounded-lg
+           font-sans text-deep-espresso placeholder:text-muted-brown/70
+           focus:outline-none focus:ring-2 focus:ring-rich-plum/30 focus:border-rich-plum
+           transition-all duration-150;
+  }
+
+  .badge-brutal {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-bold font-sans
+           border-2 border-deep-espresso rounded-md;
+  }
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
