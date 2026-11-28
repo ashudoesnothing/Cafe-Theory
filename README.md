@@ -16,6 +16,26 @@ Cup Theory is a full-stack café customer ordering portal built with a **Neo-Bru
 - **Checkout & Orders**: Dine-in / Takeaway selection, payment method selection (UPI, Card, Cash — recorded as pending), Zod validation, and atomic Prisma transactions with server-side price calculation and `OrderItem` price snapshots.
 - **Order History & Reorder**: Current vs. Previous orders, detailed order timeline (`OrderStatusHistory`), and one-click Reorder.
 - **Profile Management**: Edit name/phone, change password, and sign out.
+- **Admin BI Dashboard (`/admin`)**: Neo-Brutalist café analytics portal with 5 KPI cards, interactive Recharts revenue trend & weekday/product breakdowns, 7×7 peak-hours heatmap, live order & menu management, and one-click CSV reports.
+
+---
+
+## Screenshots
+
+### Customer Portal — Home Dashboard
+![Cup Theory Customer Home](docs/screenshots/customer-home.png)
+
+### Customer Portal — Explore Menu
+![Cup Theory Explore Menu](docs/screenshots/customer-menu.png)
+
+### Customer Portal — Sign In
+![Cup Theory Login](docs/screenshots/customer-login.png)
+
+### Admin Portal — Business Intelligence Dashboard
+![Cup Theory Admin Dashboard](docs/screenshots/admin-dashboard.png)
+
+### Admin Portal — Orders & Sales Management
+![Cup Theory Admin Orders](docs/screenshots/admin-orders.png)
 
 ---
 
