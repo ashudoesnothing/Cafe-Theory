@@ -18,7 +18,7 @@
     "lint": "cd client && npm run lint",
     "typecheck": "cd client && npx tsc --noEmit && cd ../server && npx tsc --noEmit",
     "test": "npx tsx server/src/tests/api.test.ts",
-    "postinstall": "cd client && npm install && cd ../server && npm install"
+    "postinstall": "cd client && npm install && cd ../server && npm install --include=dev"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
