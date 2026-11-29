@@ -16,7 +16,7 @@ Configured in [render.yaml](file:///c:/Users/Ashu/OneDrive/Documents/GitHub/Cafe
 |---|---|
 | **Root Directory** | `.` (repository root) |
 | **Runtime** | Node |
-| **Build Command** | `npm install && npx prisma generate && npm run build:server` |
+| **Build Command** | `npm install --include=dev && npx prisma generate && npm run build:server` |
 | **Start Command** | `npx prisma migrate deploy && npm --prefix server start` |
 | **Health Check Path** | `/health` |
 

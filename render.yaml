@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     rootDir: .
-    buildCommand: npm install && npx prisma generate && npm run build:server
+    buildCommand: npm install --include=dev && npx prisma generate && npm run build:server
     startCommand: npx prisma migrate deploy && npm --prefix server start
     healthCheckPath: /health
     envVars:
