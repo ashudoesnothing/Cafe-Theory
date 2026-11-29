@@ -103,7 +103,7 @@ npm run dev
 - *(A **"Use demo admin credentials"** shortcut is available on `/admin/login`.)*
 - **Pre-seeded Dataset**:
   - **8** categories and **32** products (customer-facing selling prices preserved)
-  - **3** demo customers and **55** orders spread across **90 days** with `OrderItem` cost snapshots
+  - **31** demo customers and **489** orders spread across **90 days** with `OrderItem` cost snapshots
   - **16** ingredients, **27** reconciled recipe mappings, and **90 days** of prorated simulated operating expenses (₹73,000/month) — documented in [docs/FINANCIALS.md](docs/FINANCIALS.md)
 
 ---
