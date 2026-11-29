@@ -1,30 +1,17 @@
 import { Request, Response } from 'express';
-import { config } from '../config';
+import { authCookieBaseOptions, authCookieOptions, config } from '../config';
 import type { AuthenticatedRequest } from '../middleware/auth';
 import * as authService from '../services/authService';
 import * as adminService from '../services/adminDashboardService';
 
-const adminCookieOptions = {
-  httpOnly: true,
-  secure: config.nodeEnv === 'production',
-  sameSite: 'lax' as const,
-  maxAge: 7 * 24 * 60 * 60 * 1000,
-  path: '/',
-};
-
 export async function adminLogin(req: Request, res: Response): Promise<void> {
   const { admin, token } = await authService.loginAdmin(req.body);
-  res.cookie(config.adminCookieName, token, adminCookieOptions);
+  res.cookie(config.adminCookieName, token, authCookieOptions);
   res.json({ success: true, data: admin });
 }
 
 export async function adminLogout(_req: Request, res: Response): Promise<void> {
-  res.clearCookie(config.adminCookieName, {
-    httpOnly: true,
-    secure: config.nodeEnv === 'production',
-    sameSite: 'lax' as const,
-    path: '/',
-  });
+  res.clearCookie(config.adminCookieName, authCookieBaseOptions);
   res.json({ success: true, message: 'Admin logged out' });
 }
 

@@ -54,7 +54,7 @@ export function AdminOrdersList() {
             Orders &amp; Sales
           </h2>
           <p className="text-xs text-espresso-brown/70 mt-1">
-            {orders.length} orders in SQLite — click any row to manage status or
+            {orders.length} orders in PostgreSQL — click any row to manage status or
             payment
           </p>
         </div>
@@ -173,7 +173,7 @@ export function AdminOrderDetail() {
     try {
       const updated = await adminApi.updateOrderStatus(order.id, patch);
       setOrder(updated);
-      toast.success('Order updated in SQLite');
+      toast.success('Order updated in PostgreSQL');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to update order');
     } finally {

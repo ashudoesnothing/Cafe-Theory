@@ -51,25 +51,13 @@ exports.deleteIngredient = deleteIngredient;
 const config_1 = require("../config");
 const authService = __importStar(require("../services/authService"));
 const adminService = __importStar(require("../services/adminDashboardService"));
-const adminCookieOptions = {
-    httpOnly: true,
-    secure: config_1.config.nodeEnv === 'production',
-    sameSite: 'lax',
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-    path: '/',
-};
 async function adminLogin(req, res) {
     const { admin, token } = await authService.loginAdmin(req.body);
-    res.cookie(config_1.config.adminCookieName, token, adminCookieOptions);
+    res.cookie(config_1.config.adminCookieName, token, config_1.authCookieOptions);
     res.json({ success: true, data: admin });
 }
 async function adminLogout(_req, res) {
-    res.clearCookie(config_1.config.adminCookieName, {
-        httpOnly: true,
-        secure: config_1.config.nodeEnv === 'production',
-        sameSite: 'lax',
-        path: '/',
-    });
+    res.clearCookie(config_1.config.adminCookieName, config_1.authCookieBaseOptions);
     res.json({ success: true, message: 'Admin logged out' });
 }
 async function adminMe(req, res) {

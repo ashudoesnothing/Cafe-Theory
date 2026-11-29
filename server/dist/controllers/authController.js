@@ -39,30 +39,18 @@ exports.logout = logout;
 exports.me = me;
 const config_1 = require("../config");
 const authService = __importStar(require("../services/authService"));
-const cookieOptions = {
-    httpOnly: true,
-    secure: config_1.config.nodeEnv === 'production',
-    sameSite: 'lax',
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-    path: '/',
-};
 async function register(req, res) {
     const { customer, token } = await authService.registerCustomer(req.body);
-    res.cookie(config_1.config.cookieName, token, cookieOptions);
+    res.cookie(config_1.config.cookieName, token, config_1.authCookieOptions);
     res.status(201).json({ success: true, data: customer });
 }
 async function login(req, res) {
     const { customer, token } = await authService.loginCustomer(req.body);
-    res.cookie(config_1.config.cookieName, token, cookieOptions);
+    res.cookie(config_1.config.cookieName, token, config_1.authCookieOptions);
     res.json({ success: true, data: customer });
 }
 async function logout(_req, res) {
-    res.clearCookie(config_1.config.cookieName, {
-        httpOnly: true,
-        secure: config_1.config.nodeEnv === 'production',
-        sameSite: 'lax',
-        path: '/',
-    });
+    res.clearCookie(config_1.config.cookieName, config_1.authCookieBaseOptions);
     res.json({ success: true, message: 'Logged out successfully' });
 }
 async function me(req, res) {

@@ -861,7 +861,7 @@ export async function updateAdminOrderStatus(
         },
       },
     });
-  });
+  }, { maxWait: 10000, timeout: 20000 });
 }
 
 export async function getAdminProducts() {

@@ -69,7 +69,7 @@ export default function AdminLogin() {
             </h2>
             <p className="text-xs text-espresso-brown/75 leading-relaxed">
               Manage live orders, menu availability, ingredient stock, and
-              profitability metrics backed by SQLite.
+              profitability metrics backed by PostgreSQL.
             </p>
           </div>
 

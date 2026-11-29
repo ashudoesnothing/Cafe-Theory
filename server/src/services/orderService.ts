@@ -96,7 +96,7 @@ export async function createOrder(
     });
 
     return order;
-  });
+  }, { maxWait: 10000, timeout: 20000 });
 }
 
 export async function getCustomerOrders(customerId: string) {

@@ -1,4 +1,4 @@
-import express from 'express';
+import express, { Request, Response } from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { config } from './config';
@@ -15,9 +15,23 @@ import favoritesRoutes from './routes/favorites';
 
 const app = express();
 
+// Trust Render / reverse proxy headers for secure cookies in production
+app.set('trust proxy', 1);
+
 app.use(
   cors({
-    origin: config.clientUrl,
+    origin: (origin, callback) => {
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+      const normalizedOrigin = origin.replace(/\/+$/, '');
+      if (config.allowedOrigins.includes(normalizedOrigin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
     credentials: true,
   })
 );
@@ -35,16 +49,19 @@ app.use('/api/profile', profileRoutes);
 app.use('/api/favorites', favoritesRoutes);
 app.use('/api/admin', adminRoutes);
 
-// Health check
-app.get('/api/health', (_req, res) => {
+function healthHandler(_req: Request, res: Response): void {
   res.json({ status: 'ok', service: 'cup-theory-api', timestamp: new Date().toISOString() });
-});
+}
+
+// Health check endpoints (root /health for Render + /api/health for Vite proxy/API clients)
+app.get('/health', healthHandler);
+app.get('/api/health', healthHandler);
 
 // Centralized error handler
 app.use(errorHandler);
 
-app.listen(config.port, () => {
-  console.log(`☕ Cup Theory API running on http://localhost:${config.port}`);
+app.listen(config.port, '0.0.0.0', () => {
+  console.log(`☕ Cup Theory API running on http://0.0.0.0:${config.port}`);
 });
 
 export default app;

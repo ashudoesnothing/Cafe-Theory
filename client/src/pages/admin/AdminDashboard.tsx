@@ -74,7 +74,7 @@ export default function AdminDashboard() {
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-muted-sage/25 border-2 border-espresso-brown rounded-lg text-xs font-extrabold text-espresso-brown">
             <Activity className="w-3.5 h-3.5 text-emerald-700" />
-            Live SQLite
+            Live PostgreSQL
           </span>
         </div>
       </section>

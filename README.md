@@ -6,13 +6,13 @@
 
 ### **Good Coffee. Better Mood.** — *SIP • RELAX • REPEAT*
 
-A full-stack **Neo-Brutalist** specialty café ordering & business intelligence platform featuring a **Customer Ordering Portal** and a live **Admin BI Dashboard**, powered by React 19, Express 5, Prisma ORM, and SQLite.
+A full-stack **Neo-Brutalist** specialty café ordering & business intelligence platform featuring a **Customer Ordering Portal** and a live **Admin BI Dashboard**, powered by React 19, Express 5, Prisma ORM, and Neon PostgreSQL.
 
 [![React](https://img.shields.io/badge/React-19-6944A5?style=for-the-badge&logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-392536?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Express](https://img.shields.io/badge/Express-5-38271F?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
 [![Prisma](https://img.shields.io/badge/Prisma-6-B9855B?style=for-the-badge&logo=prisma&logoColor=white)](https://www.prisma.io/)
-[![SQLite](https://img.shields.io/badge/SQLite-Persistent-87917A?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://neon.tech/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-6944A5?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
 [Features](#-features) • [Screenshots](#-screenshots) • [Quick Start](#-quick-start) • [Demo Credentials](#-demo-access) • [Architecture](#-architecture) • [Scripts](#-available-scripts)
@@ -30,8 +30,8 @@ A full-stack **Neo-Brutalist** specialty café ordering & business intelligence 
 ### ☕ Customer Portal (`/`)
 - **Curved-Indicator Sidebar**: 5 fixed navigation items (*Home*, *Explore Menu*, *My Cart*, *My Orders*, *My Profile*) with a sliding SVG concave cutout indicator and responsive mobile bottom bar.
 - **Editorial Home Dashboard**: Hero banner, category shortcuts (*Beverages*, *Snacks*, *Desserts*), real sales-backed *Best Seller* badges, and *Offers & Combos*.
-- **Explore Menu**: SQLite-backed catalog across 8 categories with debounced search, category filters, availability status, and product detail modal.
-- **Persistent Cart & Checkout**: Server-side SQLite cart (`CartItem`), 5% GST calculation, Dine-In / Takeaway selection, and atomic `prisma.$transaction` order placement.
+- **Explore Menu**: PostgreSQL-backed catalog across 8 categories with debounced search, category filters, availability status, and product detail modal.
+- **Persistent Cart & Checkout**: Server-side PostgreSQL cart (`CartItem`), 5% GST calculation, Dine-In / Takeaway selection, and atomic `prisma.$transaction` order placement.
 - **Orders & Profile**: Live status timeline (`OrderStatusHistory`), one-click Reorder, profile editing, password updates, and `httpOnly` JWT cookie auth.
 
 </td>
@@ -66,7 +66,7 @@ A full-stack **Neo-Brutalist** specialty café ordering & business intelligence 
 
 ### Option 1: One-Click Windows Setup & Run
 
-1. Double-click **`setup.bat`** — creates `.env`, installs root/client/server dependencies, runs Prisma migrations, and seeds SQLite.
+1. Double-click **`setup.bat`** — creates `.env`, installs root/client/server dependencies, runs Prisma migrations, and seeds PostgreSQL.
 2. Double-click **`run.bat`** — starts both Vite (`5173`) and Express (`3001`) dev servers.
 
 ### Option 2: Manual Setup (macOS / Linux / Windows)
@@ -111,14 +111,14 @@ npm run dev
 ## 🏗 Architecture
 
 ```text
-Browser ──▶ Vite Dev Server (:5173) ──▶ /api proxy ──▶ Express 5 API (:3001) ──▶ Prisma ORM ──▶ SQLite (prisma/cup-theory.db)
+Browser ──▶ Vite Dev Server (:5173) ──▶ /api proxy ──▶ Express 5 API (:3001) ──▶ Prisma ORM ──▶ Neon PostgreSQL (neondb)
 ```
 
 ```text
 Cafe Theory/
 ├── client/          # React 19 + TypeScript + Tailwind CSS + Recharts + Zustand
 ├── server/          # Express 5 REST API (Route → Controller → Service → Prisma)
-├── prisma/          # schema.prisma, migrations/, seed.ts, cup-theory.db
+├── prisma/          # schema.prisma, migrations/, seed.ts
 ├── docs/            # FINANCIALS.md & screenshots/
 ├── setup.bat        # Windows one-click setup
 └── run.bat          # Windows one-click dev launcher
@@ -142,5 +142,5 @@ Cafe Theory/
 | `npm run db:generate` | Regenerate Prisma Client |
 | `npm run db:migrate` | Create and apply Prisma migrations |
 | `npm run db:seed` | Seed categories, products, recipes, ingredients, orders & expenses |
-| `npm run db:reset` | Reset, re-migrate, and re-seed SQLite database |
+| `npm run db:reset` | Reset, re-migrate, and re-seed PostgreSQL database |
 | `npm run db:studio` | Open Prisma Studio visual database browser |

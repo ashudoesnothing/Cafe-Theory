@@ -230,7 +230,7 @@ export function AdminTopNav({
                     {admin?.name || 'Café Administrator'}
                   </p>
                   <p className="text-[11px] text-espresso-brown/70 flex items-center gap-1 mt-0.5">
-                    <Clock className="w-3 h-3" /> {admin?.email || 'Live SQLite BI'}
+                    <Clock className="w-3 h-3" /> {admin?.email || 'Live PostgreSQL BI'}
                   </p>
                 </div>
                 <Link

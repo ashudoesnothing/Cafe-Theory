@@ -108,7 +108,7 @@ export function TopProductsAndOrders({
               Recent Orders
             </h2>
             <p className="text-xs text-espresso-brown/70">
-              Latest orders from SQLite — click a row for full details
+              Latest orders from PostgreSQL — click a row for full details
             </p>
           </div>
           <Link

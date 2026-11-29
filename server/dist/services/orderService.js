@@ -80,7 +80,7 @@ async function createOrder(customerId, input) {
             where: { customerId },
         });
         return order;
-    });
+    }, { maxWait: 10000, timeout: 20000 });
 }
 async function getCustomerOrders(customerId) {
     return prisma_1.prisma.order.findMany({

@@ -36,7 +36,7 @@ export function AdminInsightsPage() {
           Smart Insights
         </h2>
         <p className="text-xs text-espresso-brown/70 mt-1">
-          Automatically calculated from live SQLite order &amp; product records
+          Automatically calculated from live PostgreSQL order &amp; product records
         </p>
       </div>
 
@@ -98,7 +98,7 @@ export function AdminForecastingPage() {
         </h2>
         <p className="text-xs text-espresso-brown/70 mt-1">
           Simple moving-average projection derived from {activeDays.length}{' '}
-          active period(s) in SQLite
+          active period(s) in PostgreSQL
         </p>
       </div>
 
@@ -363,7 +363,7 @@ export function AdminReportsPage() {
           One-Click Reports
         </h2>
         <p className="text-xs text-espresso-brown/70 mt-1">
-          Export live SQLite records to CSV
+          Export live PostgreSQL records to CSV
         </p>
       </div>
 

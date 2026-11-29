@@ -712,7 +712,7 @@ async function updateAdminOrderStatus(id, input) {
                 },
             },
         });
-    });
+    }, { maxWait: 10000, timeout: 20000 });
 }
 async function getAdminProducts() {
     const [products, categories] = await Promise.all([

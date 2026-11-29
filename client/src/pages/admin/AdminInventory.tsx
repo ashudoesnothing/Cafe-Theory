@@ -140,7 +140,7 @@ export default function AdminInventory() {
             Inventory Management
           </h2>
           <p className="text-xs text-espresso-brown/70 mt-1">
-            Live SQLite ingredient stock levels, thresholds, and reorder alerts
+            Live PostgreSQL ingredient stock levels, thresholds, and reorder alerts
           </p>
         </div>
 

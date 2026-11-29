@@ -98,7 +98,7 @@ export default function AdminMenu() {
             Menu &amp; Products
           </h2>
           <p className="text-xs text-espresso-brown/70 mt-1">
-            {products.length} items in SQLite — toggle availability or featured
+            {products.length} items in PostgreSQL — toggle availability or featured
             status live
           </p>
         </div>

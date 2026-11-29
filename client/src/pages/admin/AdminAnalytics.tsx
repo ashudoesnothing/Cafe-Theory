@@ -35,7 +35,7 @@ export default function AdminAnalytics() {
         </h2>
         <p className="text-xs text-espresso-brown/70 mt-1">
           All-time category, order type, and payment channel distribution from
-          SQLite
+          PostgreSQL
         </p>
       </div>
 
